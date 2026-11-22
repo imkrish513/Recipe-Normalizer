@@ -25,6 +25,16 @@ UNIT_ALIASES = {
     "stick": ["stick", "sticks"],
     "slice": ["slice", "slices"],
     "package": ["package", "packages", "pkg"],
+    "tin": ["tin", "tins"],
+    "jar": ["jar", "jars"],
+    "bottle": ["bottle", "bottles"],
+    "bag": ["bag", "bags"],
+    "bunch": ["bunch", "bunches"],
+    "head": ["head", "heads"],
+    "sprig": ["sprig", "sprigs"],
+    "handful": ["handful", "handfuls"],
+    "drop": ["drop", "drops"],
+    "piece": ["piece", "pieces"],
 }
 
 # Lookup table: written form -> canonical unit. "T" (tablespoon) and "t"

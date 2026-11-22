@@ -8,6 +8,7 @@ then everything up to the first comma is the name and the rest are notes.
 """
 
 import re
+from fractions import Fraction
 
 from .synonyms import canonical_name
 from .units import canonical_unit, to_metric
@@ -18,43 +19,68 @@ UNICODE_FRACTIONS = {
     "⅛": 0.125, "⅜": 0.375, "⅝": 0.625, "⅞": 0.875,
 }
 
+# "a pinch of salt", "two eggs", "half an onion"
+NUMBER_WORDS = {
+    "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+    "twelve": 12, "dozen": 12, "half": 0.5,
+}
+
 # Words describing how the ingredient is prepared. They are moved out of
 # the name into notes so "chopped onion" and "onion" match.
 PREP_WORDS = {
     "chopped", "diced", "minced", "sliced", "grated", "shredded", "melted",
     "softened", "beaten", "peeled", "crushed", "cubed", "halved", "quartered",
-    "sifted", "packed", "divided", "drained", "rinsed", "toasted",
+    "sifted", "packed", "divided", "drained", "rinsed", "toasted", "julienned",
+    "trimmed", "seeded", "deveined", "pitted", "zested", "juiced", "mashed",
     "finely", "roughly", "coarsely", "thinly", "freshly", "fresh", "room-temperature",
     "large", "medium", "small", "cold", "warm", "hot", "optional", "ripe",
+    "heaping", "level", "scant", "lightly",
 }
 
+NOTE_PHRASES = ("to taste", "for garnish", "for serving", "as needed", "for greasing",
+                "for dusting", "at room temperature", "plus more")
+
 NUMBER = r"(?:\d+\s+\d+/\d+|\d+/\d+|\d+\.\d+|\d+)"
-QUANTITY_RE = re.compile(rf"^\s*({NUMBER})(?:\s*(?:-|to)\s*({NUMBER}))?\s*")
+QUANTITY_RE = re.compile(rf"^\s*({NUMBER})(?:\s*(?:-|–|to)\s*({NUMBER}))?\s*")
+EXTRA_RE = re.compile(rf"^(?:plus|\+)\s*({NUMBER})\s+(\S+)\s*")
 
 
 def parse_ingredient(line):
     original = line
-    line = replace_unicode_fractions(line)
+    line = prepare(line)
 
     quantity, line = read_quantity(line)
+    # "half a cup" -> after reading "half", drop the "a".
+    line = re.sub(r"^an?\s+", "", line)
 
     # "1 (14 oz) can tomatoes": keep the size as a note.
-    size_note = ""
+    notes = []
     match = re.match(r"^\(([^)]*)\)\s*", line)
     if match:
-        size_note = match.group(1)
+        notes.append(match.group(1).strip())
         line = line[match.end():]
 
     unit, line = read_unit(line)
+    metric_amount, metric_unit = to_metric(quantity, unit)
+
+    # "1 cup plus 2 tablespoons flour": add the extra amount if the units
+    # convert to the same thing, and keep the words as a note either way.
+    match = EXTRA_RE.match(line)
+    if match and canonical_unit(match.group(2)):
+        extra_unit = canonical_unit(match.group(2))
+        extra_amount, extra_metric_unit = to_metric(to_number(match.group(1)), extra_unit)
+        if metric_unit is not None and extra_metric_unit == metric_unit and metric_unit in ("ml", "g"):
+            metric_amount = round(metric_amount + extra_amount, 1)
+        notes.append(f"plus {match.group(1)} {match.group(2)}")
+        line = line[match.end():]
 
     # Optional "of" after the unit: "1 cup of milk".
     line = re.sub(r"^of\s+", "", line)
 
-    name, notes = split_name_and_notes(line)
-    if size_note:
-        notes = [size_note] + notes
+    name, more_notes = split_name_and_notes(line)
+    notes += more_notes
 
-    metric_amount, metric_unit = to_metric(quantity, unit)
     return {
         "original": original,
         "quantity": quantity,
@@ -67,12 +93,21 @@ def parse_ingredient(line):
     }
 
 
-def replace_unicode_fractions(text):
-    # "1½" -> "1 1/2"-style value; easiest is to write it out as a decimal.
+def prepare(line):
+    line = " ".join(line.split())
+    # Drop list bullets like "- " or "• ".
+    line = re.sub(r"^[-*•▢]\s*", "", line)
+    # "1½" or "1 ½" -> "1.5"
     for symbol, value in UNICODE_FRACTIONS.items():
-        text = re.sub(rf"(\d)\s*{symbol}", lambda m: str(int(m.group(1)) + value), text)
-        text = text.replace(symbol, str(value))
-    return text
+        line = re.sub(rf"(\d)\s*{symbol}", lambda m: str(int(m.group(1)) + value), line)
+        line = line.replace(symbol, str(value))
+    # "1-1/2" -> "1 1/2"
+    line = re.sub(r"(\d)-(\d+/\d+)", r"\1 \2", line)
+    # "one" / "a" -> a digit, only at the start of the line.
+    words = line.split(" ", 1)
+    if words and words[0].lower() in NUMBER_WORDS and len(words) == 2:
+        line = f"{NUMBER_WORDS[words[0].lower()]} {words[1]}"
+    return line
 
 
 def to_number(text):
@@ -90,10 +125,10 @@ def read_quantity(line):
     match = QUANTITY_RE.match(line)
     if not match:
         return None, line.strip()
-    low = to_number(match.group(1))
+    amount = to_number(match.group(1))
     if match.group(2):  # a range like "2-3": use the middle
-        low = (low + to_number(match.group(2))) / 2
-    return round(low, 3), line[match.end():]
+        amount = (amount + to_number(match.group(2))) / 2
+    return round(amount, 3), line[match.end():]
 
 
 def read_unit(line):
@@ -122,10 +157,16 @@ def split_name_and_notes(text):
         text, after = text.split(",", 1)
         notes.append(after.strip())
 
-    for phrase in ("to taste", "for garnish", "for serving", "as needed"):
+    for phrase in NOTE_PHRASES:
         if phrase in text.lower():
             text = re.sub(phrase, "", text, flags=re.IGNORECASE)
             notes.append(phrase)
+
+    # "butter or margarine": the first choice is the ingredient.
+    match = re.search(r"\s+or\s+", text)
+    if match:
+        notes.append("or " + text[match.end():].strip())
+        text = text[:match.start()]
 
     name_words = []
     for word in text.split():
@@ -136,3 +177,27 @@ def split_name_and_notes(text):
 
     name = " ".join(name_words).strip(" ,-").lower()
     return name, [n for n in notes if n]
+
+
+# ---------- scaling and display ----------
+
+def scale(parsed, factor):
+    """Return a copy of a parsed ingredient with its amounts multiplied."""
+    scaled = dict(parsed)
+    if parsed["quantity"] is not None:
+        scaled["quantity"] = round(parsed["quantity"] * factor, 3)
+    if isinstance(parsed["metric_quantity"], (int, float)):
+        scaled["metric_quantity"] = round(parsed["metric_quantity"] * factor, 1)
+    return scaled
+
+
+def format_quantity(amount):
+    """1.5 -> "1 1/2", 0.333 -> "1/3", 2.0 -> "2"."""
+    if amount is None:
+        return ""
+    fraction = Fraction(amount).limit_denominator(8)
+    whole, rest = divmod(fraction.numerator, fraction.denominator)
+    if rest == 0:
+        return str(whole)
+    part = f"{rest}/{fraction.denominator}"
+    return f"{whole} {part}" if whole else part
