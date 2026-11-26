@@ -7,33 +7,42 @@
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 from . import extract_recipe, normalize, rank_recipes
-from .fetch import fetch_html
+from .extract import extract_from_text
+from .fetch import cache_path, fetch_html, is_url
 
 
-def load_recipe(url):
-    html = fetch_html(url)
+def load_recipe(source):
+    """source is a URL or a saved .html file."""
+    html = fetch_html(source)
     if html is None:
         return None
-    recipe = extract_recipe(html, url)
+    recipe = extract_recipe(html, source if is_url(source) else "")
     if recipe is None:
-        print(f"no recipe found: {url}")
+        print(f"no recipe found: {source}")
         return None
     return normalize(recipe)
 
 
 def cmd_parse(args):
-    recipe = load_recipe(args.url)
+    if args.text:
+        recipe = extract_from_text(Path(args.source).read_text())
+        recipe = normalize(recipe) if recipe else None
+    else:
+        recipe = load_recipe(args.source)
     if recipe:
-        print(json.dumps(recipe, indent=2))
+        print(json.dumps(recipe, indent=2, ensure_ascii=False))
 
 
 def cmd_scrape(args):
     urls = [u.strip() for u in Path(args.urls).read_text().splitlines() if u.strip()]
     recipes = []
     for url in urls:
+        if is_url(url) and not cache_path(url).exists():
+            time.sleep(1)  # be polite to the sites
         recipe = load_recipe(url)
         if recipe:
             recipes.append(recipe)
@@ -55,8 +64,9 @@ def main():
     parser = argparse.ArgumentParser(prog="recipe_normalizer")
     sub = parser.add_subparsers(required=True)
 
-    p = sub.add_parser("parse", help="fetch one recipe URL and print it normalized")
-    p.add_argument("url")
+    p = sub.add_parser("parse", help="fetch one recipe (URL or saved .html) and print it normalized")
+    p.add_argument("source")
+    p.add_argument("--text", action="store_true", help="source is a plain-text recipe file")
     p.set_defaults(func=cmd_parse)
 
     p = sub.add_parser("scrape", help="fetch a file of URLs into a JSON dataset")

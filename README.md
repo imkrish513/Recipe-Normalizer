@@ -22,19 +22,26 @@ pip install -r requirements.txt
 
 ## Step 2: Use the CLI
 
-Parse a recipe URL and print its structured ingredients and steps as JSON:
+**Parse a single recipe** (works on a saved HTML file, a live URL, or a plain-text file with `--text`):
 
 ```bash
+# test offline using one of the HTML fixtures in the repo
+python -m recipe_normalizer.cli parse tests/fixtures/banana_bread_jsonld.html
+
+# fetch and parse a live URL
 python -m recipe_normalizer.cli parse https://minimalistbaker.com/simple-pumpkin-soup/
+
+# parse a plain-text recipe file
+python -m recipe_normalizer.cli parse my_recipe.txt --text
 ```
 
-Scrape a text file of URLs (one per line) into a local JSON dataset:
+**Scrape a list of URLs into a JSON file:**
 
 ```bash
 python -m recipe_normalizer.cli scrape urls.txt -o data/recipes.json
 ```
 
-Rank saved recipes against a comma-separated list of pantry items:
+**Rank saved recipes against your pantry:**
 
 ```bash
 python -m recipe_normalizer.cli match data/recipes.json "eggs, flour, green onions"
