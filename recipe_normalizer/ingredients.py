@@ -35,7 +35,7 @@ PREP_WORDS = {
     "trimmed", "seeded", "deveined", "pitted", "zested", "juiced", "mashed",
     "finely", "roughly", "coarsely", "thinly", "freshly", "fresh", "room-temperature",
     "large", "medium", "small", "cold", "warm", "hot", "optional", "ripe",
-    "heaping", "level", "scant", "lightly",
+    "heaping", "level", "scant", "lightly", "boiling",
 }
 
 NOTE_PHRASES = ("to taste", "for garnish", "for serving", "as needed", "for greasing",

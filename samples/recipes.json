@@ -1,0 +1,72 @@
+[
+  {
+    "title": "Scallion Pancakes",
+    "ingredients": ["2 cups all-purpose flour", "3/4 cup boiling water", "4 scallions, thinly sliced", "2 tbsp vegetable oil", "1 tsp salt"],
+    "steps": ["Mix flour and water into a dough and rest 30 minutes.", "Roll out, brush with oil, sprinkle scallions and salt, roll up and coil.", "Flatten and pan-fry until golden on both sides."]
+  },
+  {
+    "title": "Garlic Butter Shrimp",
+    "ingredients": ["1 lb shrimp, peeled and deveined", "3 tbsp butter", "4 cloves garlic, minced", "1 tbsp lemon juice", "2 tbsp chopped parsley", "Salt and pepper to taste"],
+    "steps": ["Melt butter in a skillet.", "Add garlic and cook 30 seconds.", "Add shrimp and cook 2 minutes per side.", "Finish with lemon juice and parsley."]
+  },
+  {
+    "title": "Classic Banana Bread",
+    "ingredients": ["3 ripe bananas, mashed", "1/3 cup butter, melted", "3/4 cup sugar", "1 egg, beaten", "1 tsp vanilla extract", "1 tsp baking soda", "Pinch of salt", "1 1/2 cups all-purpose flour"],
+    "steps": ["Preheat oven to 350°F.", "Mix butter into bananas, then sugar, egg and vanilla.", "Stir in baking soda, salt and flour.", "Bake in a loaf pan 55 to 65 minutes."]
+  },
+  {
+    "title": "Chocolate Chip Cookies",
+    "ingredients": ["2 1/4 cups all-purpose flour", "1 tsp baking soda", "1 tsp salt", "1 cup butter, softened", "3/4 cup granulated sugar", "3/4 cup packed brown sugar", "2 large eggs", "1 tsp vanilla extract", "2 cups chocolate chips"],
+    "steps": ["Preheat oven to 375°F.", "Cream butter and sugars, beat in eggs and vanilla.", "Mix in flour, baking soda and salt, then chips.", "Bake 9 to 11 minutes."]
+  },
+  {
+    "title": "Fluffy Pancakes",
+    "ingredients": ["1 1/2 cups flour", "3 1/2 tsp baking powder", "1 tbsp sugar", "1/4 tsp salt", "1 1/4 cups milk", "1 egg", "3 tbsp butter, melted"],
+    "steps": ["Whisk the dry ingredients.", "Add milk, egg and butter and mix until smooth.", "Cook 1/4 cup portions on a hot griddle."]
+  },
+  {
+    "title": "Fresh Tomato Salsa",
+    "ingredients": ["4 roma tomatoes, diced", "1/2 white onion, finely chopped", "1 jalapeño, seeded and minced", "1/4 cup chopped cilantro", "1 tbsp lime juice", "Salt to taste"],
+    "steps": ["Combine everything in a bowl.", "Season with salt and rest 10 minutes."]
+  },
+  {
+    "title": "Spaghetti Aglio e Olio",
+    "ingredients": ["1 lb spaghetti", "1/2 cup olive oil", "6 cloves garlic, thinly sliced", "1/2 tsp red pepper flakes", "1/4 cup chopped parsley", "1/2 cup grated parmesan"],
+    "steps": ["Cook spaghetti until al dente.", "Gently fry garlic and pepper flakes in the oil.", "Toss pasta with the oil, parsley and parmesan."]
+  },
+  {
+    "title": "Chicken Stir-Fry",
+    "ingredients": ["1 lb boneless skinless chicken breasts, sliced", "1 red bell pepper, sliced", "2 cups broccoli florets", "3 tbsp soy sauce", "1 tbsp honey", "2 cloves garlic, minced", "1 tbsp cornstarch", "2 tbsp vegetable oil", "2 green onions, sliced"],
+    "steps": ["Toss chicken with cornstarch.", "Stir-fry chicken in oil until cooked, then remove.", "Stir-fry vegetables and garlic.", "Return chicken, add soy sauce and honey, top with green onions."]
+  },
+  {
+    "title": "Beef Tacos",
+    "ingredients": ["1 lb ground beef", "1 onion, diced", "2 cloves garlic, minced", "2 tsp chili powder", "1 tsp cumin", "8 small tortillas", "1 cup shredded cheddar", "1 cup shredded lettuce", "1 tomato, diced"],
+    "steps": ["Brown beef with onion and garlic.", "Stir in chili powder and cumin.", "Fill tortillas and top with cheese, lettuce and tomato."]
+  },
+  {
+    "title": "Chickpea Curry",
+    "ingredients": ["2 tbsp vegetable oil", "1 onion, chopped", "3 cloves garlic, minced", "1 tbsp curry powder", "1 (15 oz) can chickpeas, drained", "1 (14 oz) can diced tomatoes", "1 cup coconut milk", "2 cups baby spinach", "Salt to taste"],
+    "steps": ["Cook onion and garlic in oil.", "Add curry powder, then chickpeas, tomatoes and coconut milk.", "Simmer 15 minutes and stir in spinach."]
+  },
+  {
+    "title": "Greek Salad",
+    "ingredients": ["2 large tomatoes, cut into wedges", "1 cucumber, sliced", "1/2 red onion, thinly sliced", "1 green bell pepper, sliced", "1/2 cup kalamata olives", "4 oz feta cheese", "3 tbsp extra virgin olive oil", "1 tsp dried oregano"],
+    "steps": ["Combine vegetables and olives.", "Top with feta, drizzle with oil and sprinkle oregano."]
+  },
+  {
+    "title": "Veggie Omelette",
+    "ingredients": ["3 eggs", "2 tbsp milk", "1 tbsp butter", "1/4 cup diced bell pepper", "2 tbsp chopped onion", "1/4 cup shredded cheddar", "Salt and pepper to taste"],
+    "steps": ["Beat eggs with milk.", "Cook vegetables in butter.", "Pour in eggs, cook until set, add cheese and fold."]
+  },
+  {
+    "title": "Overnight Oats",
+    "ingredients": ["1/2 cup rolled oats", "1/2 cup milk", "1/4 cup greek yogurt", "1 tbsp maple syrup", "1/2 cup berries"],
+    "steps": ["Stir everything together in a jar.", "Refrigerate overnight."]
+  },
+  {
+    "title": "Zucchini Fritters",
+    "ingredients": ["2 courgettes, grated", "1 tsp salt", "2 eggs", "1/2 cup flour", "1/4 cup parmesan cheese", "2 spring onions, sliced", "Olive oil, for frying"],
+    "steps": ["Salt zucchini, rest 10 minutes and squeeze dry.", "Mix with eggs, flour, parmesan and onions.", "Fry spoonfuls in oil until golden."]
+  }
+]
