@@ -41,10 +41,10 @@ python -m recipe_normalizer.cli parse my_recipe.txt --text
 python -m recipe_normalizer.cli scrape urls.txt -o data/recipes.json
 ```
 
-**Rank saved recipes against your pantry:**
+**Rank a recipe JSON file against your pantry:**
 
 ```bash
-python -m recipe_normalizer.cli match data/recipes.json "eggs, flour, green onions"
+python -m recipe_normalizer.cli match samples/recipes.json "eggs, flour, green onions" --must eggs --max-missing 2
 ```
 
 ---

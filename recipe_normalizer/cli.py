@@ -52,10 +52,23 @@ def cmd_scrape(args):
     print(f"saved {len(recipes)}/{len(urls)} recipes to {args.output}")
 
 
+def load_dataset(path):
+    """Load saved recipes, parsing any that were stored without parsed ingredients."""
+    recipes = json.loads(Path(path).read_text())
+    return [r if "parsed" in r else normalize(r) for r in recipes]
+
+
+def split_list(text):
+    return [item.strip() for item in (text or "").split(",") if item.strip()]
+
+
 def cmd_match(args):
-    recipes = json.loads(Path(args.recipes).read_text())
-    pantry = [item.strip() for item in args.pantry.split(",") if item.strip()]
-    for result in rank_recipes(recipes, pantry, top=args.top):
+    recipes = load_dataset(args.recipes)
+    results = rank_recipes(recipes, split_list(args.pantry), top=args.top,
+                           must_include=split_list(args.must), max_missing=args.max_missing)
+    if not results:
+        print("no recipes match")
+    for result in results:
         missing = ", ".join(result["missing"]) or "nothing"
         print(f"{result['score']:.0%}  {result['title']}  (missing: {missing})")
 
@@ -78,6 +91,8 @@ def main():
     p.add_argument("recipes")
     p.add_argument("pantry", help="comma separated ingredients")
     p.add_argument("--top", type=int, default=10)
+    p.add_argument("--must", help="comma separated ingredients every result must use")
+    p.add_argument("--max-missing", type=int, help="hide recipes missing more than this")
     p.set_defaults(func=cmd_match)
 
     args = parser.parse_args()
