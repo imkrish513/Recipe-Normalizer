@@ -1,0 +1,15 @@
+[
+  {"pantry": ["scallions", "plain flour"], "target": "Scallion Pancakes"},
+  {"pantry": ["prawns", "unsalted butter", "garlic cloves", "lemon juice", "parsley"], "target": "Garlic Butter Shrimp"},
+  {"pantry": ["bananas", "butter", "white sugar", "eggs", "bicarbonate of soda", "flour"], "target": "Classic Banana Bread"},
+  {"pantry": ["chocolate chips", "plain flour", "butter", "eggs", "brown sugar", "caster sugar"], "target": "Chocolate Chip Cookies"},
+  {"pantry": ["flour", "baking powder", "whole milk", "eggs", "butter"], "target": "Fluffy Pancakes"},
+  {"pantry": ["tomatoes", "white onion", "jalapeno", "coriander leaves", "fresh lime juice"], "target": "Fresh Tomato Salsa"},
+  {"pantry": ["penne", "extra virgin olive oil", "garlic", "chilli flakes", "parmigiano reggiano"], "target": "Spaghetti Aglio e Olio"},
+  {"pantry": ["chicken", "capsicum", "broccoli", "shoyu", "spring onions"], "target": "Chicken Stir-Fry"},
+  {"pantry": ["beef mince", "onion", "tortillas", "cheddar cheese", "tomato"], "target": "Beef Tacos"},
+  {"pantry": ["garbanzo beans", "coconut milk", "spinach", "curry powder", "onion"], "target": "Chickpea Curry"},
+  {"pantry": ["cucumber", "feta cheese", "kalamata olives", "tomatoes", "red onion"], "target": "Greek Salad"},
+  {"pantry": ["oats", "milk", "greek yogurt", "maple syrup", "berries"], "target": "Overnight Oats"},
+  {"pantry": ["courgette", "eggs", "parmesan", "flour", "scallions"], "target": "Zucchini Fritters"}
+]

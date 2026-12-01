@@ -60,6 +60,11 @@ def parse_ingredient(line):
     if match:
         notes.append(match.group(1).strip())
         line = line[match.end():]
+    # Same without parentheses: "1 15-ounce can", "one 9-inch pie crust".
+    match = re.match(r"^(\d+(?:\.\d+)?-(?:ounce|oz|inch|in|gram|g|pound|lb))\b\s*", line)
+    if match:
+        notes.append(match.group(1))
+        line = line[match.end():]
 
     unit, line = read_unit(line)
     metric_amount, metric_unit = to_metric(quantity, unit)

@@ -49,8 +49,26 @@ python -m recipe_normalizer.cli match samples/recipes.json "eggs, flour, green o
 
 ---
 
-## Step 3: Run Tests
+## Step 3: Run Tests and Evaluation
+
+Run the offline unit tests (uses local HTML fixtures in `tests/fixtures/`, no network needed):
 
 ```bash
 python -m pytest
 ```
+
+Run the parser and retrieval evaluation script:
+
+```bash
+python -m eval.evaluate
+```
+
+Current results on our test sets:
+- **Ingredient parser:** **95.0%** (38/40) exact match on quantity, canonical unit, and name across `eval/labeled_ingredients.json`.
+- **Pantry retrieval** (13 synonym-heavy queries over the 14 recipes in `samples/recipes.json`): **92.3% hit@1**, **100.0% hit@3**, **0.962 MRR** (compared to 76.9% hit@1 / 0.853 MRR for exact string matching).
+
+## Known Limitations
+
+- Many large recipe sites block bots via `robots.txt` or HTTP 403. We skip those rather than bypassing them; saving the page as HTML from a browser and passing the file works as a fallback.
+- Synonyms are maintained by hand in `synonyms.py`, so uncommon ingredients or regional names won't match until they are added.
+- Multiplied cans (`2 x 400g tins chopped tomatoes`) and reversed phrasing (`Juice of 1 lime`) aren't handled by the parser yet.
