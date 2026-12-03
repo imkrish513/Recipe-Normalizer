@@ -70,7 +70,7 @@ def rank_recipes(recipes, pantry_items, top=10, must_include=(), max_missing=Non
     weights = ingredient_weights(recipes)
 
     results = []
-    for recipe in recipes:
+    for index, recipe in enumerate(recipes):
         needed = needed_ingredients(recipe)
         if any(not in_pantry_any(r, needed) for r in required):
             continue
@@ -78,6 +78,7 @@ def rank_recipes(recipes, pantry_items, top=10, must_include=(), max_missing=Non
         if max_missing is not None and len(missing) > max_missing:
             continue
         results.append({
+            "index": index,  # position in the recipes list passed in
             "title": recipe["title"],
             "url": recipe.get("url", ""),
             "score": round(score, 3),
