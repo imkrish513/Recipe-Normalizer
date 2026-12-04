@@ -47,7 +47,31 @@ Here is what you can do in the UI:
 
 ---
 
-## Step 3: Use the CLI Directly
+## Step 3: Load the ~300-Recipe Scraped Dataset (Optional)
+
+If you want a bigger collection to search over (and to run the full evaluation benchmark), `datasets/urls.txt` has 330 recipe URLs sampled from 6 sites whose `robots.txt` allows scraping (55 pages each from Minimalist Baker, Love and Lemons, RecipeTin Eats, Pinch of Yum, BBC Good Food, and Food.com).
+
+To download and normalize them into `data/recipes.json`:
+
+```bash
+python -m recipe_normalizer.cli scrape datasets/urls.txt -o data/recipes.json
+```
+
+A few things to expect when running this:
+- It takes around 5 to 6 minutes on the first run because the scraper waits 1 second between uncached requests to be polite to the servers.
+- Downloaded HTML is cached in `.cache/`, so re-running it later finishes in a couple seconds.
+- Out of the 330 URLs, 294 extract cleanly as recipes (the other 36 pages in the random sitemap sample are non-recipe blog updates or roundup posts).
+- Once `data/recipes.json` is generated, restart `python -m recipe_normalizer.web` and your pantry searches will run across both the starter set and all 294 scraped recipes.
+
+If you ever want to re-sample `datasets/urls.txt` from the sites' XML sitemaps yourself, run:
+
+```bash
+python -m datasets.collect_urls
+```
+
+---
+
+## Step 4: Use the CLI Directly
 
 You can also run each stage from the terminal without starting the web server.
 
@@ -70,9 +94,11 @@ python -m recipe_normalizer.cli parse my_recipe.txt --text
 python -m recipe_normalizer.cli match samples/recipes.json "eggs, flour, green onions" --must eggs --max-missing 2
 ```
 
+If you ran Step 3, swap `samples/recipes.json` for `data/recipes.json` to match against the scraped recipes.
+
 ---
 
-## Step 4: Run Tests and Evaluation
+## Step 5: Run Tests and Evaluation
 
 Run the offline unit tests (uses local HTML fixtures in `tests/fixtures/`, no network needed):
 
@@ -100,8 +126,9 @@ Current results on our test sets:
 - `recipe_normalizer/units.py` - canonical unit aliases and metric conversions (`ml` / `g`).
 - `recipe_normalizer/synonyms.py` - lookup dictionary mapping ~70 common ingredients and US/UK variants to canonical names, with basic plural and accent handling.
 - `recipe_normalizer/matcher.py` - IDF-weighted pantry ranking, ignoring basic kitchen staples.
+- `recipe_normalizer/sitemap.py` and `datasets/` - `collect_urls.py` sitemap sampler and `urls.txt` (330 recipe URLs).
 - `recipe_normalizer/cli.py` and `recipe_normalizer/web.py` - CLI entry point and Flask web app (`recipe_normalizer/templates/`).
-- `samples/` and `eval/` - starter recipes, labeled ingredient lines, pantry queries, and `evaluate.py`.
+- `samples/` and `eval/` - starter recipes, labeled ingredient datasets, pantry queries, and `evaluate.py`.
 
 ## Known Limitations
 

@@ -26,16 +26,24 @@ def is_url(source):
     return source.startswith("http://") or source.startswith("https://")
 
 
+ROBOTS = {}  # site -> parsed robots.txt (None if it couldn't be read)
+
+
 def allowed_by_robots(url):
     parts = urlparse(url)
-    robots = RobotFileParser()
-    robots.set_url(f"{parts.scheme}://{parts.netloc}/robots.txt")
-    try:
-        robots.read()
-    except OSError:
+    site = f"{parts.scheme}://{parts.netloc}"
+    if site not in ROBOTS:
+        robots = RobotFileParser()
+        robots.set_url(f"{site}/robots.txt")
+        try:
+            robots.read()
+        except OSError:
+            robots = None
+        ROBOTS[site] = robots
+    if ROBOTS[site] is None:
         # No robots.txt we can read: treat the page as allowed.
         return True
-    return robots.can_fetch(USER_AGENT, url)
+    return ROBOTS[site].can_fetch(USER_AGENT, url)
 
 
 def cache_path(url):
