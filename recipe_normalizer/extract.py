@@ -156,12 +156,25 @@ def from_headings(soup):
 
 def list_after_heading(soup, words):
     for heading in soup.find_all(["h2", "h3", "h4", "strong"]):
-        text = heading.get_text().lower()
+        text = heading.get_text().lower().strip()
+        # A real section heading is short ("Ingredients", "For the sauce
+        # ingredients"); a long one is a sentence that mentions the word.
+        if len(text) > 40 or in_comments(heading):
+            continue
         if any(w in text for w in words):
             listing = heading.find_next(["ul", "ol"])
-            if listing:
+            if listing and not in_comments(listing):
                 return [text_of(li) for li in listing.find_all("li") if text_of(li)]
     return []
+
+
+def in_comments(tag):
+    """True if the tag sits inside a reader-comments section."""
+    for parent in tag.parents:
+        label = " ".join(parent.get("class", []) or []) + " " + (parent.get("id") or "")
+        if "comment" in label.lower():
+            return True
+    return False
 
 
 # ---------- plain text ----------
