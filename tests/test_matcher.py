@@ -39,6 +39,13 @@ def test_must_include_and_max_missing():
     assert [r["title"] for r in results] == ["Butter Cookies", "Scallion Pancakes"]
 
 
+def test_tiny_recipe_does_not_win_on_one_ingredient():
+    recipes = RECIPES + [make("Hard-Boiled Eggs", ["4 eggs", "water"])]
+    pantry = ["eggs", "flour", "butter", "sugar", "shrimp", "garlic"]
+    results = rank_recipes(recipes, pantry)
+    assert results[0]["title"] != "Hard-Boiled Eggs"
+
+
 def test_general_pantry_item_covers_specific():
     assert in_pantry("chicken breast", {"chicken"})
     assert in_pantry("boneless chicken wing", {"chicken"})

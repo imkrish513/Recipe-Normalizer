@@ -4,9 +4,14 @@ Scoring:
 - Every recipe ingredient gets a weight from how rare it is across the
   recipe collection (IDF). Flour and butter show up everywhere, so having
   them says little; having the shrimp a recipe needs says a lot.
-- A recipe's score is the weight of the ingredients you have divided by
-  the weight of all the ingredients it needs. Staples (salt, water, ...)
-  are assumed to be in every kitchen and are left out.
+- Recipe coverage: the weight of the ingredients you have divided by the
+  weight of all the ingredients the recipe needs. Staples (salt, water,
+  ...) are assumed to be in every kitchen and are left out.
+- Pantry coverage: the share of your (non-staple) pantry items the recipe
+  uses. Without it, a one-ingredient "recipe" like hard-boiled eggs scores
+  100% for anyone who has eggs.
+- The score combines the two like F1 combines precision and recall
+  (harmonic mean), so a recipe has to do well on both.
 - Ties go to the recipe missing fewer ingredients.
 """
 
@@ -48,24 +53,34 @@ def in_pantry(name, pantry):
     return False
 
 
-def score_recipe(recipe, pantry, weights):
+def score_recipe(recipe, pantry, weights, use_pantry_coverage=True):
     needed = needed_ingredients(recipe)
-    if not needed:
-        return 0.0, [], []
+    if not needed or not pantry:
+        return 0.0, [], sorted(needed)
     have = sorted(n for n in needed if in_pantry(n, pantry))
     missing = sorted(needed - set(have))
+
     total = sum(weights.get(n, 1.0) for n in needed)
-    score = sum(weights.get(n, 1.0) for n in have) / total
+    recipe_coverage = sum(weights.get(n, 1.0) for n in have) / total
+    if not use_pantry_coverage:  # older scoring, kept for the evaluation
+        return recipe_coverage, have, missing
+    used = [item for item in pantry if any(in_pantry(n, {item}) for n in needed)]
+    pantry_coverage = len(used) / len(pantry)
+
+    if recipe_coverage + pantry_coverage == 0:
+        return 0.0, have, missing
+    score = 2 * recipe_coverage * pantry_coverage / (recipe_coverage + pantry_coverage)
     return score, have, missing
 
 
-def rank_recipes(recipes, pantry_items, top=10, must_include=(), max_missing=None):
+def rank_recipes(recipes, pantry_items, top=10, must_include=(), max_missing=None,
+                 use_pantry_coverage=True):
     """Return the best recipes for a pantry.
 
     must_include: ingredients every result has to use (e.g. what's about to go bad).
     max_missing: drop recipes missing more than this many ingredients.
     """
-    pantry = {canonical_name(item) for item in pantry_items if item.strip()}
+    pantry = {canonical_name(item) for item in pantry_items if item.strip()} - STAPLES
     required = {canonical_name(item) for item in must_include if item.strip()}
     weights = ingredient_weights(recipes)
 
@@ -74,7 +89,7 @@ def rank_recipes(recipes, pantry_items, top=10, must_include=(), max_missing=Non
         needed = needed_ingredients(recipe)
         if any(not in_pantry_any(r, needed) for r in required):
             continue
-        score, have, missing = score_recipe(recipe, pantry, weights)
+        score, have, missing = score_recipe(recipe, pantry, weights, use_pantry_coverage)
         if max_missing is not None and len(missing) > max_missing:
             continue
         results.append({
