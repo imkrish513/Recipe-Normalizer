@@ -38,6 +38,9 @@ PREP_WORDS = {
     "heaping", "level", "scant", "lightly", "boiling",
 }
 
+# Words that describe an amount and can sit before the unit: "2 heaping tbsp".
+AMOUNT_WORDS = {"heaping", "heaped", "level", "scant", "generous", "small", "large", "few", "good"}
+
 NOTE_PHRASES = ("to taste", "for garnish", "for serving", "as needed", "for greasing",
                 "for dusting", "at room temperature", "plus more")
 
@@ -50,24 +53,34 @@ def parse_ingredient(line):
     original = line
     line = prepare(line)
 
+    # Everything in parentheses is a note: "1 (14 oz) can tomatoes",
+    # "2 cloves garlic ((minced))". Taking it out first keeps the rest simple.
+    line, notes = take_out_parentheses(line)
+
     quantity, line = read_quantity(line)
     # "half a cup" -> after reading "half", drop the "a".
     line = re.sub(r"^an?\s+", "", line)
 
-    # "1 (14 oz) can tomatoes": keep the size as a note.
-    notes = []
-    match = re.match(r"^\(([^)]*)\)\s*", line)
-    if match:
-        notes.append(match.group(1).strip())
-        line = line[match.end():]
-    # Same without parentheses: "1 15-ounce can", "one 9-inch pie crust".
-    match = re.match(r"^(\d+(?:\.\d+)?-(?:ounce|oz|inch|in|gram|g|pound|lb))\b\s*", line)
+    # Sizes: "1 15-ounce can", "2 14 ounce cans", "one 9-inch pie crust".
+    match = re.match(r"^(\d+(?:\.\d+)?[- ](?:ounce|oz|inch|in|gram|g|pound|lb)s?)\b\.?\s*", line)
     if match:
         notes.append(match.group(1))
         line = line[match.end():]
 
+    # A word describing the amount before the unit: "2 heaping Tbsp", "few dashes".
+    words = line.split(" ", 2)
+    if len(words) > 1 and words[0].lower() in AMOUNT_WORDS and canonical_unit(words[1]):
+        notes.append(words[0].lower())
+        line = line.split(" ", 1)[1]
+
     unit, line = read_unit(line)
     metric_amount, metric_unit = to_metric(quantity, unit)
+
+    # The same amount in a second unit: "4 tbsp /70g sugar", "200g / 7 oz potato".
+    match = re.match(rf"^/\s*({NUMBER})\s*([a-zA-Z.]+)\s+", line)
+    if match and canonical_unit(match.group(2)):
+        notes.append(f"{match.group(1)} {match.group(2)}")
+        line = line[match.end():]
 
     # "1 cup plus 2 tablespoons flour": add the extra amount if the units
     # convert to the same thing, and keep the words as a note either way.
@@ -85,6 +98,16 @@ def parse_ingredient(line):
 
     name, more_notes = split_name_and_notes(line)
     notes += more_notes
+
+    # Unit written after the name: "1 garlic clove", "4 garlic cloves minced".
+    match = re.fullmatch(r"(.+) cloves?", name)
+    if unit is None and match:
+        unit, name = "clove", match.group(1)
+    # "2 cloves" with nothing after it is the spice, not a unit.
+    if unit and not name:
+        name = original.split()[-1].lower()
+        unit = None
+        metric_amount, metric_unit = quantity, None
 
     return {
         "original": original,
@@ -150,13 +173,47 @@ def read_unit(line):
     return None, line
 
 
+def take_out_parentheses(line):
+    """Remove top-level (...) groups, nested ones included, and return them as notes."""
+    kept, notes = "", []
+    depth, current = 0, ""
+    for char in line:
+        if char == "(":
+            if depth > 0:
+                current += char
+            depth += 1
+        elif char == ")" and depth > 0:
+            depth -= 1
+            if depth == 0:
+                notes.append(current)
+                current = ""
+            else:
+                current += char
+        elif depth > 0:
+            current += char
+        else:
+            kept += char
+    if current:  # a "(" that was never closed
+        notes.append(current)
+    return " ".join(kept.split()), [n for n in map(clean_note, notes) if n]
+
+
+def clean_note(note):
+    """'(optional)' -> 'optional', ', minced' -> 'minced'."""
+    note = note.strip(" -,")
+    while note.startswith("(") and note.endswith(")"):
+        note = note[1:-1].strip(" -,")
+    return note
+
+
 def split_name_and_notes(text):
     notes = []
 
-    # Anything in parentheses is a note.
-    for inner in re.findall(r"\(([^)]*)\)", text):
-        notes.append(inner.strip())
-    text = re.sub(r"\([^)]*\)", "", text)
+    # "for topping", "plus extra for the tin": the rest of the line is a note.
+    match = re.search(r"\s+(?:for|plus)\s+.*$", text)
+    if match:
+        notes.append(match.group(0).strip())
+        text = text[:match.start()]
 
     if "," in text:
         text, after = text.split(",", 1)
@@ -180,6 +237,9 @@ def split_name_and_notes(text):
         else:
             name_words.append(word)
 
+    # Drop "and" / "then" left dangling by removed prep words ("carrot peeled and diced").
+    while name_words and name_words[-1].lower() in ("and", "then", "or"):
+        name_words.pop()
     name = " ".join(name_words).strip(" ,-").lower()
     return name, [n for n in notes if n]
 

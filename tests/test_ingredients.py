@@ -27,6 +27,15 @@ from recipe_normalizer.ingredients import format_quantity, scale
     ("1 bunch cilantro, roughly chopped", 1.0, "bunch", "cilantro", "roughly chopped"),
     ("- 3 sprigs thyme", 3.0, "sprig", "thyme", ""),
     ("Olive oil, for greasing", None, None, "olive oil", "for greasing"),
+    # Formats seen in scraped recipes:
+    ("2 cloves garlic ((minced))", 2.0, "clove", "garlic", "minced"),
+    ("1 garlic clove ((large), minced)", 1.0, "clove", "garlic", "(large), minced"),
+    ("2 heaping Tbsp lemon zest", 2.0, "tablespoon", "lemon zest", "heaping"),
+    ("4 tbsp /70g white sugar", 4.0, "tablespoon", "white sugar", "70 g"),
+    ("2 14 ounce cans tomatoes, undrained", 2.0, "can", "tomatoes", "14 ounce, undrained"),
+    ("1/4 cup green onions for topping", 0.25, "cup", "green onions", "for topping"),
+    ("1 carrot peeled and diced", 1.0, None, "carrot", "peeled, diced"),
+    ("2 cloves", 2.0, None, "cloves", ""),
 ])
 def test_parse(line, quantity, unit, name, notes):
     result = parse_ingredient(line)
