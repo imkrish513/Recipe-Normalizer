@@ -1,0 +1,695 @@
+[
+ {
+  "line": "3/4 cup coconut butter",
+  "site": "minimalistbaker.com",
+  "quantity": 0.75,
+  "unit": "cup",
+  "name": "coconut butter"
+ },
+ {
+  "line": "1 tsp sugar",
+  "site": "recipetineats.com",
+  "quantity": 1,
+  "unit": "teaspoon",
+  "name": "sugar"
+ },
+ {
+  "line": "400ml evaporated milk",
+  "site": "bbcgoodfood.com",
+  "quantity": 400,
+  "unit": "milliliter",
+  "name": "evaporated milk"
+ },
+ {
+  "line": "1/2 cup tonic water",
+  "site": "minimalistbaker.com",
+  "quantity": 0.5,
+  "unit": "cup",
+  "name": "tonic water"
+ },
+ {
+  "line": "1/2 tsp ground turmeric ((optional))",
+  "site": "minimalistbaker.com",
+  "quantity": 0.5,
+  "unit": "teaspoon",
+  "name": "ground turmeric"
+ },
+ {
+  "line": "150ml vegetable oil",
+  "site": "bbcgoodfood.com",
+  "quantity": 150,
+  "unit": "milliliter",
+  "name": "vegetable oil"
+ },
+ {
+  "line": "6-8 ice cubes ((plus more for serving))",
+  "site": "minimalistbaker.com",
+  "quantity": 7,
+  "unit": null,
+  "name": "ice cubes"
+ },
+ {
+  "line": "100g kale or cavolo nero, tough stalks removed, leaves sliced",
+  "site": "bbcgoodfood.com",
+  "quantity": 100,
+  "unit": "gram",
+  "name": "kale"
+ },
+ {
+  "line": "3 cloves garlic ((minced // ~1 1/2 Tbsp as original recipe is written))",
+  "site": "minimalistbaker.com",
+  "quantity": 3,
+  "unit": "clove",
+  "name": "garlic"
+ },
+ {
+  "line": "Shredded unsweetened coconut",
+  "site": "minimalistbaker.com",
+  "quantity": null,
+  "unit": null,
+  "name": "unsweetened coconut"
+ },
+ {
+  "line": "1/4 cup mirin",
+  "site": "recipetineats.com",
+  "quantity": 0.25,
+  "unit": "cup",
+  "name": "mirin"
+ },
+ {
+  "line": "1 tsp bicarbonate of soda",
+  "site": "bbcgoodfood.com",
+  "quantity": 1,
+  "unit": "teaspoon",
+  "name": "bicarbonate of soda"
+ },
+ {
+  "line": "¼ cup diced red onion",
+  "site": "loveandlemons.com",
+  "quantity": 0.25,
+  "unit": "cup",
+  "name": "red onion"
+ },
+ {
+  "line": "1/2 tsp all spice",
+  "site": "recipetineats.com",
+  "quantity": 0.5,
+  "unit": "teaspoon",
+  "name": "all spice"
+ },
+ {
+  "line": "1 Tbsp salt",
+  "site": "minimalistbaker.com",
+  "quantity": 1,
+  "unit": "tablespoon",
+  "name": "salt"
+ },
+ {
+  "line": "4 lettuce leaves",
+  "site": "food.com",
+  "quantity": 4,
+  "unit": null,
+  "name": "lettuce leaves"
+ },
+ {
+  "line": "1 (16 ounce) container French onion dip",
+  "site": "food.com",
+  "quantity": 1,
+  "unit": "container",
+  "name": "french onion dip"
+ },
+ {
+  "line": "1/2 teaspoon ground cloves",
+  "site": "food.com",
+  "quantity": 0.5,
+  "unit": "teaspoon",
+  "name": "ground cloves"
+ },
+ {
+  "line": "1 carrot peeled and diced",
+  "site": "bbcgoodfood.com",
+  "quantity": 1,
+  "unit": null,
+  "name": "carrot"
+ },
+ {
+  "line": "1-2 Tbsp maple syrup ((or sub agave, or honey if not vegan))",
+  "site": "minimalistbaker.com",
+  "quantity": 1.5,
+  "unit": "tablespoon",
+  "name": "maple syrup"
+ },
+ {
+  "line": "2-3 persian cucumbers (or 1 English cucumber)",
+  "site": "loveandlemons.com",
+  "quantity": 2.5,
+  "unit": null,
+  "name": "persian cucumbers"
+ },
+ {
+  "line": "1 cup thick whole milk Greek yogurt",
+  "site": "loveandlemons.com",
+  "quantity": 1,
+  "unit": "cup",
+  "name": "thick whole milk greek yogurt"
+ },
+ {
+  "line": "drizzle of olive oil",
+  "site": "bbcgoodfood.com",
+  "quantity": null,
+  "unit": "drizzle",
+  "name": "olive oil"
+ },
+ {
+  "line": "4-6 Tbsp nutritional yeast ((to taste))",
+  "site": "minimalistbaker.com",
+  "quantity": 5,
+  "unit": "tablespoon",
+  "name": "nutritional yeast"
+ },
+ {
+  "line": "1 cup diced chicken",
+  "site": "food.com",
+  "quantity": 1,
+  "unit": "cup",
+  "name": "chicken"
+ },
+ {
+  "line": "Corn or flour tortillas",
+  "site": "minimalistbaker.com",
+  "quantity": null,
+  "unit": null,
+  "name": "corn tortillas"
+ },
+ {
+  "line": "Wasabi (a tiny dab, more as desired*)",
+  "site": "loveandlemons.com",
+  "quantity": null,
+  "unit": null,
+  "name": "wasabi"
+ },
+ {
+  "line": "Lime wedge and cinnamon sugar (for the glass rim (optional))",
+  "site": "loveandlemons.com",
+  "quantity": null,
+  "unit": null,
+  "name": "lime wedge and cinnamon sugar"
+ },
+ {
+  "line": "1 garlic clove ((large), minced)",
+  "site": "recipetineats.com",
+  "quantity": 1,
+  "unit": "clove",
+  "name": "garlic"
+ },
+ {
+  "line": "2½ teaspoons baking powder",
+  "site": "loveandlemons.com",
+  "quantity": 2.5,
+  "unit": "teaspoon",
+  "name": "baking powder"
+ },
+ {
+  "line": "2 heaping Tbsp Meyer lemon zest ((or regular lemons))",
+  "site": "minimalistbaker.com",
+  "quantity": 2,
+  "unit": "tablespoon",
+  "name": "meyer lemon zest"
+ },
+ {
+  "line": "1/2 cup finely chopped cucumber ((we prefer English cucumber))",
+  "site": "minimalistbaker.com",
+  "quantity": 0.5,
+  "unit": "cup",
+  "name": "cucumber"
+ },
+ {
+  "line": "1 tablespoon chopped fresh mint (optional)",
+  "site": "loveandlemons.com",
+  "quantity": 1,
+  "unit": "tablespoon",
+  "name": "mint"
+ },
+ {
+  "line": "2 cloves garlic ((minced))",
+  "site": "minimalistbaker.com",
+  "quantity": 2,
+  "unit": "clove",
+  "name": "garlic"
+ },
+ {
+  "line": "150g Greek yogurt",
+  "site": "bbcgoodfood.com",
+  "quantity": 150,
+  "unit": "gram",
+  "name": "greek yogurt"
+ },
+ {
+  "line": "5 Tbsp semi firm coconut oil or cold vegan butter ((plus more for topping))",
+  "site": "minimalistbaker.com",
+  "quantity": 5,
+  "unit": "tablespoon",
+  "name": "coconut oil"
+ },
+ {
+  "line": "2 14 ounce cans fire roasted tomatoes with garlic, undrained",
+  "site": "pinchofyum.com",
+  "quantity": 2,
+  "unit": "can",
+  "name": "fire roasted tomatoes with garlic"
+ },
+ {
+  "line": "1/4 cup green onions for topping",
+  "site": "pinchofyum.com",
+  "quantity": 0.25,
+  "unit": "cup",
+  "name": "green onions"
+ },
+ {
+  "line": "2 egg yolks (freeze the whites to use in another recipe)",
+  "site": "bbcgoodfood.com",
+  "quantity": 2,
+  "unit": null,
+  "name": "egg yolks"
+ },
+ {
+  "line": "2 tablespoons cumin",
+  "site": "pinchofyum.com",
+  "quantity": 2,
+  "unit": "tablespoon",
+  "name": "cumin"
+ },
+ {
+  "line": "4 (4-6-oz.) cod fillets ((4 fillets yield 1-1 ½ lbs))",
+  "site": "minimalistbaker.com",
+  "quantity": 4,
+  "unit": null,
+  "name": "cod fillets"
+ },
+ {
+  "line": "155g plain flour",
+  "site": "bbcgoodfood.com",
+  "quantity": 155,
+  "unit": "gram",
+  "name": "plain flour"
+ },
+ {
+  "line": "1/4 tsp allspice powder",
+  "site": "recipetineats.com",
+  "quantity": 0.25,
+  "unit": "teaspoon",
+  "name": "allspice powder"
+ },
+ {
+  "line": "1 clove garlic",
+  "site": "pinchofyum.com",
+  "quantity": 1,
+  "unit": "clove",
+  "name": "garlic"
+ },
+ {
+  "line": "1 garlic clove, minced",
+  "site": "food.com",
+  "quantity": 1,
+  "unit": "clove",
+  "name": "garlic"
+ },
+ {
+  "line": "2 Tbsp cashew butter",
+  "site": "minimalistbaker.com",
+  "quantity": 2,
+  "unit": "tablespoon",
+  "name": "cashew butter"
+ },
+ {
+  "line": "Salt and pepper to taste",
+  "site": "recipetineats.com",
+  "quantity": null,
+  "unit": null,
+  "name": "salt and pepper"
+ },
+ {
+  "line": "100g caster or granulated sugar",
+  "site": "bbcgoodfood.com",
+  "quantity": 100,
+  "unit": "gram",
+  "name": "caster sugar"
+ },
+ {
+  "line": "3 tablespoons melted coconut oil or canola oil",
+  "site": "pinchofyum.com",
+  "quantity": 3,
+  "unit": "tablespoon",
+  "name": "coconut oil"
+ },
+ {
+  "line": "1 tbsp chives (, finely chopped)",
+  "site": "recipetineats.com",
+  "quantity": 1,
+  "unit": "tablespoon",
+  "name": "chives"
+ },
+ {
+  "line": "1-2 Tbsp freshly minced ginger ((optional))",
+  "site": "minimalistbaker.com",
+  "quantity": 1.5,
+  "unit": "tablespoon",
+  "name": "ginger"
+ },
+ {
+  "line": "1/4 cup cocoa powder",
+  "site": "pinchofyum.com",
+  "quantity": 0.25,
+  "unit": "cup",
+  "name": "cocoa powder"
+ },
+ {
+  "line": "salt and pepper to taste",
+  "site": "pinchofyum.com",
+  "quantity": null,
+  "unit": null,
+  "name": "salt and pepper"
+ },
+ {
+  "line": "Roasted unsalted sunflower seeds",
+  "site": "minimalistbaker.com",
+  "quantity": null,
+  "unit": null,
+  "name": "roasted unsalted sunflower seeds"
+ },
+ {
+  "line": "1/2 tsp fennel seeds ((optional))",
+  "site": "minimalistbaker.com",
+  "quantity": 0.5,
+  "unit": "teaspoon",
+  "name": "fennel seeds"
+ },
+ {
+  "line": "2 tsp Calabrian chilli paste",
+  "site": "bbcgoodfood.com",
+  "quantity": 2,
+  "unit": "teaspoon",
+  "name": "calabrian chilli paste"
+ },
+ {
+  "line": "150ml vegetable oil plus extra for the tin",
+  "site": "bbcgoodfood.com",
+  "quantity": 150,
+  "unit": "milliliter",
+  "name": "vegetable oil"
+ },
+ {
+  "line": "2 cups thinly sliced leeks ((thoroughly cleaned and dried // 2 small or 1 large leek yield ~2 cups // or sub 1 medium diced onion))",
+  "site": "minimalistbaker.com",
+  "quantity": 2,
+  "unit": "cup",
+  "name": "leeks"
+ },
+ {
+  "line": "pinch of salt (to taste)",
+  "site": "pinchofyum.com",
+  "quantity": null,
+  "unit": "pinch",
+  "name": "salt"
+ },
+ {
+  "line": "1 garlic clove (grated)",
+  "site": "loveandlemons.com",
+  "quantity": 1,
+  "unit": "clove",
+  "name": "garlic"
+ },
+ {
+  "line": "2 cups oats",
+  "site": "pinchofyum.com",
+  "quantity": 2,
+  "unit": "cup",
+  "name": "oats"
+ },
+ {
+  "line": "1 -2 teaspoon sesame seeds (optional)",
+  "site": "food.com",
+  "quantity": 1.5,
+  "unit": "teaspoon",
+  "name": "sesame seeds"
+ },
+ {
+  "line": "¼ cup chopped fresh parsley",
+  "site": "loveandlemons.com",
+  "quantity": 0.25,
+  "unit": "cup",
+  "name": "parsley"
+ },
+ {
+  "line": "½ shallot (very thinly sliced)",
+  "site": "loveandlemons.com",
+  "quantity": 0.5,
+  "unit": null,
+  "name": "shallot"
+ },
+ {
+  "line": "1 cup fresh cilantro, chopped",
+  "site": "pinchofyum.com",
+  "quantity": 1,
+  "unit": "cup",
+  "name": "cilantro"
+ },
+ {
+  "line": "1 teaspoon dried onion flakes",
+  "site": "food.com",
+  "quantity": 1,
+  "unit": "teaspoon",
+  "name": "dried onion flakes"
+ },
+ {
+  "line": "2 tbsp lemon juice",
+  "site": "recipetineats.com",
+  "quantity": 2,
+  "unit": "tablespoon",
+  "name": "lemon juice"
+ },
+ {
+  "line": "few dashes of fish sauce",
+  "site": "bbcgoodfood.com",
+  "quantity": null,
+  "unit": "dash",
+  "name": "fish sauce"
+ },
+ {
+  "line": "2 tsp Dijon mustard",
+  "site": "recipetineats.com",
+  "quantity": 2,
+  "unit": "teaspoon",
+  "name": "dijon mustard"
+ },
+ {
+  "line": "1/2 tsp chili powder",
+  "site": "minimalistbaker.com",
+  "quantity": 0.5,
+  "unit": "teaspoon",
+  "name": "chili powder"
+ },
+ {
+  "line": "1 medium red capsicum, washed,de-seeded and cut into quarter inch sized cubes",
+  "site": "food.com",
+  "quantity": 1,
+  "unit": null,
+  "name": "red capsicum"
+ },
+ {
+  "line": "4 tbsp /70g white sugar",
+  "site": "recipetineats.com",
+  "quantity": 4,
+  "unit": "tablespoon",
+  "name": "white sugar"
+ },
+ {
+  "line": "6 ounces pasta",
+  "site": "loveandlemons.com",
+  "quantity": 6,
+  "unit": "ounce",
+  "name": "pasta"
+ },
+ {
+  "line": "1/2 cup (175 g) honey ((Note 2))",
+  "site": "recipetineats.com",
+  "quantity": 0.5,
+  "unit": "cup",
+  "name": "honey"
+ },
+ {
+  "line": "3 tbsp water",
+  "site": "recipetineats.com",
+  "quantity": 3,
+  "unit": "tablespoon",
+  "name": "water"
+ },
+ {
+  "line": "1/2 cup water",
+  "site": "loveandlemons.com",
+  "quantity": 0.5,
+  "unit": "cup",
+  "name": "water"
+ },
+ {
+  "line": "1 cup mixed veggies of choice ((such as cherry tomatoes, eggplant, onion, green pepper, mushroom))",
+  "site": "minimalistbaker.com",
+  "quantity": 1,
+  "unit": "cup",
+  "name": "mixed veggies"
+ },
+ {
+  "line": "1/4 tsp ground cinnamon",
+  "site": "minimalistbaker.com",
+  "quantity": 0.25,
+  "unit": "teaspoon",
+  "name": "ground cinnamon"
+ },
+ {
+  "line": "⅔ cup milk",
+  "site": "loveandlemons.com",
+  "quantity": 0.667,
+  "unit": "cup",
+  "name": "milk"
+ },
+ {
+  "line": "1 star anise",
+  "site": "recipetineats.com",
+  "quantity": 1,
+  "unit": null,
+  "name": "star anise"
+ },
+ {
+  "line": "small handful of coriander",
+  "site": "bbcgoodfood.com",
+  "quantity": null,
+  "unit": "handful",
+  "name": "coriander"
+ },
+ {
+  "line": "200g / 7 oz potato (- small halved, large peeled chopped 2 cm / 1\" cubes OR 1.5cm / 1/2\" slices)",
+  "site": "recipetineats.com",
+  "quantity": 200,
+  "unit": "gram",
+  "name": "potato"
+ },
+ {
+  "line": "1 cup unsweetened almond milk",
+  "site": "food.com",
+  "quantity": 1,
+  "unit": "cup",
+  "name": "unsweetened almond milk"
+ },
+ {
+  "line": "1 onion (, halved then sliced 1cm / 1/3\" thick (brown, white, yellow))",
+  "site": "recipetineats.com",
+  "quantity": 1,
+  "unit": null,
+  "name": "onion"
+ },
+ {
+  "line": "4 garlic cloves minced",
+  "site": "bbcgoodfood.com",
+  "quantity": 4,
+  "unit": "clove",
+  "name": "garlic"
+ },
+ {
+  "line": "2 shallots finely diced",
+  "site": "bbcgoodfood.com",
+  "quantity": 2,
+  "unit": null,
+  "name": "shallots"
+ },
+ {
+  "line": "1 green papaya or mango (1-2 cups grated) (optional)",
+  "site": "pinchofyum.com",
+  "quantity": 1,
+  "unit": null,
+  "name": "green papaya"
+ },
+ {
+  "line": "1 large egg ((~50 - 55g/2 oz each))",
+  "site": "recipetineats.com",
+  "quantity": 1,
+  "unit": null,
+  "name": "egg"
+ },
+ {
+  "line": "2 bundles lacinato (non curly) kale ((torn into bite-size pieces, large stalks removed))",
+  "site": "minimalistbaker.com",
+  "quantity": 2,
+  "unit": "bunch",
+  "name": "lacinato kale"
+ },
+ {
+  "line": "1 tbsp runny honey",
+  "site": "bbcgoodfood.com",
+  "quantity": 1,
+  "unit": "tablespoon",
+  "name": "runny honey"
+ },
+ {
+  "line": "1 tablespoon ginger, minced",
+  "site": "food.com",
+  "quantity": 1,
+  "unit": "tablespoon",
+  "name": "ginger"
+ },
+ {
+  "line": "2 tablespoons maple syrup (plus more for serving)",
+  "site": "loveandlemons.com",
+  "quantity": 2,
+  "unit": "tablespoon",
+  "name": "maple syrup"
+ },
+ {
+  "line": "1 tablespoon grated fresh ginger",
+  "site": "pinchofyum.com",
+  "quantity": 1,
+  "unit": "tablespoon",
+  "name": "ginger"
+ },
+ {
+  "line": "1/2 cup fresh cilantro",
+  "site": "pinchofyum.com",
+  "quantity": 0.5,
+  "unit": "cup",
+  "name": "cilantro"
+ },
+ {
+  "line": "2 cloves",
+  "site": "food.com",
+  "quantity": 2,
+  "unit": null,
+  "name": "cloves"
+ },
+ {
+  "line": "1 cup brown sugar",
+  "site": "recipetineats.com",
+  "quantity": 1,
+  "unit": "cup",
+  "name": "brown sugar"
+ },
+ {
+  "line": "4 medium beets, peeled and cut into eighths",
+  "site": "food.com",
+  "quantity": 4,
+  "unit": null,
+  "name": "beets"
+ },
+ {
+  "line": "Icing sugar, for dusting",
+  "site": "recipetineats.com",
+  "quantity": null,
+  "unit": null,
+  "name": "icing sugar"
+ },
+ {
+  "line": "Cilantro or parsley",
+  "site": "minimalistbaker.com",
+  "quantity": null,
+  "unit": null,
+  "name": "cilantro"
+ }
+]
