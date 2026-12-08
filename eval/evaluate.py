@@ -2,14 +2,29 @@
 
     python -m eval.evaluate
 
-Parser: compares quantity, unit and name for each hand-labeled line in
-eval/labeled_ingredients.json and prints the lines it gets wrong.
+Parser: compares quantity, unit and name for each hand-labeled line and
+prints the lines it gets wrong. Three label sets:
+  labeled_ingredients.json   40 lines we wrote ourselves
+  labeled_real.json          99 lines sampled from the scraped recipes; we
+                             looked at these failures while fixing the parser
+  labeled_real_heldout.json  50 more scraped lines, labeled after the fixes
+                             and never used to change the code: the honest number
 
-Recommender: for each pantry in eval/retrieval_queries.json we know which
-sample recipe the user is after. We report how often it comes first
-(hit@1), in the top 3 (hit@3), and the mean reciprocal rank. We compare
-against a baseline that matches ingredient names as exact strings, with
-no synonyms, which is what keyword search on most recipe sites does.
+Labeling convention: quantity is a number (the middle of a range, null if
+none is given); unit is our canonical unit name or null for counted items;
+name is the ingredient as you'd buy it, lowercase, without amounts, sizes,
+prep words (chopped, fresh, large, ...), notes, or the "or ..." alternative.
+
+Recommender: for each pantry we know which recipe the user is after. We
+report how often it comes first (hit@1), in the top 3 / top 10, and the
+mean reciprocal rank, for three versions of the ranking:
+  exact-match baseline     ingredient names matched as exact strings, which
+                           is what keyword search on most recipe sites does
+  + normalized + synonyms  our parsing and synonym table, recipe coverage only
+  + pantry coverage        final scoring (see matcher.py)
+Query sets: retrieval_queries.json (sample recipes), retrieval_queries_real.json
+(20 scraped recipes, used while designing the pantry-coverage score) and
+retrieval_queries_heldout.json (10 more, written after it).
 """
 
 import json
@@ -33,8 +48,8 @@ def same_quantity(a, b):
     return abs(a - b) < 0.01
 
 
-def evaluate_parser():
-    labeled = json.loads((HERE / "labeled_ingredients.json").read_text())
+def evaluate_parser(filename, description):
+    labeled = json.loads((HERE / filename).read_text())
     correct = {"quantity": 0, "unit": 0, "name": 0, "all": 0}
     failures = []
     for item in labeled:
@@ -52,7 +67,7 @@ def evaluate_parser():
             failures.append((item, got, [f for f, ok in checks.items() if not ok]))
 
     total = len(labeled)
-    print(f"Parser accuracy on {total} labeled lines")
+    print(f"\nParser accuracy on {total} {description}")
     for field in ("quantity", "unit", "name", "all"):
         label = "all three fields" if field == "all" else field
         print(f"  {label:17} {correct[field] / total:6.1%}  ({correct[field]}/{total})")
@@ -65,44 +80,70 @@ def evaluate_parser():
 
 
 def baseline_rank(recipes, pantry):
-    """Exact string match on the ingredient name, no synonyms or plurals."""
+    """Exact string match on the ingredient name, no synonyms or plurals.
+
+    Returns recipe positions, best first."""
     pantry = {item.lower().strip() for item in pantry}
     results = []
-    for recipe in recipes:
+    for index, recipe in enumerate(recipes):
         names = {p["name"] for p in recipe["parsed"] if p["name"]}
         score = len(names & pantry) / len(names) if names else 0
-        results.append((score, recipe["title"]))
-    results.sort(key=lambda r: (-r[0], r[1]))
-    return [title for _, title in results]
+        results.append((-score, recipe["title"], index))
+    results.sort()
+    return [index for _, _, index in results]
+
+
+def find_target(recipes, query):
+    """Queries name their recipe by URL (scraped data) or by title (samples)."""
+    key = "url" if "target_url" in query else "title"
+    wanted = query.get("target_url") or query["target"]
+    for index, recipe in enumerate(recipes):
+        if recipe.get(key) == wanted:
+            return index
+    raise ValueError(f"query target not in dataset: {wanted}")
 
 
 def retrieval_metrics(ranked_lists, targets):
-    hit1 = hit3 = rr = 0.0
+    hit1 = hit3 = hit10 = rr = 0.0
     for ranked, target in zip(ranked_lists, targets):
         rank = ranked.index(target) + 1 if target in ranked else None
         if rank:
             hit1 += rank == 1
             hit3 += rank <= 3
+            hit10 += rank <= 10
             rr += 1 / rank
     n = len(targets)
-    return hit1 / n, hit3 / n, rr / n
+    return hit1 / n, hit3 / n, hit10 / n, rr / n
 
 
-def evaluate_retrieval():
-    recipes = load_dataset(ROOT / "samples" / "recipes.json")
-    queries = json.loads((HERE / "retrieval_queries.json").read_text())
-    targets = [q["target"] for q in queries]
+def evaluate_retrieval(recipes_path, queries_file, description):
+    if not recipes_path.exists():
+        print(f"\n(skipped {description}: {recipes_path} not found - run the scrape first, see README)")
+        return
+    recipes = load_dataset(recipes_path)
+    queries = json.loads((HERE / queries_file).read_text())
+    targets = [find_target(recipes, q) for q in queries]
 
-    ours = [[r["title"] for r in rank_recipes(recipes, q["pantry"], top=len(recipes))] for q in queries]
-    base = [baseline_rank(recipes, q["pantry"]) for q in queries]
+    def ours(pantry, use_pantry_coverage):
+        results = rank_recipes(recipes, pantry, top=len(recipes), use_pantry_coverage=use_pantry_coverage)
+        return [r["index"] for r in results]
 
-    print(f"\nRecommender on {len(queries)} pantry queries over {len(recipes)} recipes")
-    print(f"  {'':28} {'hit@1':>6} {'hit@3':>6} {'MRR':>6}")
-    for label, ranked in (("exact-match baseline", base), ("normalized + synonyms", ours)):
-        h1, h3, mrr = retrieval_metrics(ranked, targets)
-        print(f"  {label:28} {h1:6.1%} {h3:6.1%} {mrr:6.3f}")
+    rows = [
+        ("exact-match baseline", [baseline_rank(recipes, q["pantry"]) for q in queries]),
+        ("+ normalized + synonyms", [ours(q["pantry"], False) for q in queries]),
+        ("+ pantry coverage (final)", [ours(q["pantry"], True) for q in queries]),
+    ]
+    print(f"\nRecommender on {len(queries)} pantry queries over {len(recipes)} {description}")
+    print(f"  {'':28} {'hit@1':>6} {'hit@3':>6} {'hit@10':>6} {'MRR':>6}")
+    for label, ranked in rows:
+        h1, h3, h10, mrr = retrieval_metrics(ranked, targets)
+        print(f"  {label:28} {h1:6.1%} {h3:6.1%} {h10:6.1%} {mrr:6.3f}")
 
 
 if __name__ == "__main__":
-    evaluate_parser()
-    evaluate_retrieval()
+    evaluate_parser("labeled_ingredients.json", "hand-written test lines")
+    evaluate_parser("labeled_real.json", "scraped lines (used while fixing the parser)")
+    evaluate_parser("labeled_real_heldout.json", "held-out scraped lines")
+    evaluate_retrieval(ROOT / "samples" / "recipes.json", "retrieval_queries.json", "sample recipes")
+    evaluate_retrieval(ROOT / "data" / "recipes.json", "retrieval_queries_real.json", "scraped recipes")
+    evaluate_retrieval(ROOT / "data" / "recipes.json", "retrieval_queries_heldout.json", "scraped recipes (held-out queries)")

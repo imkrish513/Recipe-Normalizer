@@ -112,9 +112,15 @@ Run the parser and retrieval evaluation script:
 python -m eval.evaluate
 ```
 
-Current results on our test sets:
-- **Ingredient parser:** **95.0%** (38/40) exact match on quantity, canonical unit, and name across `eval/labeled_ingredients.json`.
-- **Pantry retrieval** (13 synonym-heavy queries over the 14 recipes in `samples/recipes.json`): **92.3% hit@1**, **100.0% hit@3**, **0.962 MRR** (compared to 76.9% hit@1 / 0.853 MRR for exact string matching).
+If you haven't run the Step 3 scrape yet, `eval.evaluate` runs all three ingredient-parser benchmarks plus retrieval on the 14 sample recipes, and skips the scraped-recipe retrieval sets with a reminder. Once `data/recipes.json` exists, it runs the full benchmark:
+
+- **Ingredient parser** (checks that quantity, canonical unit, and ingredient name all match the hand-labeled ground truth):
+  - `eval/labeled_ingredients.json` (40 hand-written US/UK test lines): **95.0%**
+  - `eval/labeled_real.json` (99 lines sampled from scraped recipes, used while debugging edge cases like nested parentheses `((minced))`, `4 tbsp /70g`, and `1 garlic clove`): **96.0%** (up from 64% before those fixes)
+  - `eval/labeled_real_heldout.json` (50 separate scraped lines held out and never used while tuning the parser): **82.0%**
+- **Pantry retrieval** (294 scraped recipes, comparing exact string matching against normalized synonyms + IDF recipe coverage + pantry coverage F1 scoring):
+  - 20 dev queries (`eval/retrieval_queries_real.json`): **90% hit@1**, **95% hit@3**, **100% hit@10**, **0.938 MRR** (vs. 50% hit@1 / 0.590 MRR for exact-match baseline)
+  - 10 held-out queries (`eval/retrieval_queries_heldout.json`): **90% hit@1**, **100% hit@3**, **100% hit@10**, **0.933 MRR** (vs. 20% hit@1 / 0.360 MRR for exact-match baseline)
 
 ---
 
@@ -125,7 +131,7 @@ Current results on our test sets:
 - `recipe_normalizer/ingredients.py` - parses quantities, fractions, ranges, units, and prep notes, plus recipe scaling.
 - `recipe_normalizer/units.py` - canonical unit aliases and metric conversions (`ml` / `g`).
 - `recipe_normalizer/synonyms.py` - lookup dictionary mapping ~70 common ingredients and US/UK variants to canonical names, with basic plural and accent handling.
-- `recipe_normalizer/matcher.py` - IDF-weighted pantry ranking, ignoring basic kitchen staples.
+- `recipe_normalizer/matcher.py` - scores recipes using the harmonic mean (F1) of IDF-weighted recipe coverage and pantry coverage, ignoring basic kitchen staples.
 - `recipe_normalizer/sitemap.py` and `datasets/` - `collect_urls.py` sitemap sampler and `urls.txt` (330 recipe URLs).
 - `recipe_normalizer/cli.py` and `recipe_normalizer/web.py` - CLI entry point and Flask web app (`recipe_normalizer/templates/`).
 - `samples/` and `eval/` - starter recipes, labeled ingredient datasets, pantry queries, and `evaluate.py`.
@@ -134,4 +140,4 @@ Current results on our test sets:
 
 - Many large recipe sites (like Serious Eats or Budget Bytes) block bots via `robots.txt` or HTTP 403. We skip those rather than bypassing them; saving the page as HTML from a browser and uploading/passing the file works as a fallback.
 - Synonyms are maintained by hand in `synonyms.py`, so uncommon ingredients or regional names won't match until they are added.
-- Multiplied cans (`2 x 400g tins chopped tomatoes`) and reversed phrasing (`Juice of 1 lime`) aren't handled by the parser yet.
+- Some trickier ingredient phrasings still trip up the parser, such as multiplied cans (`2 x 400g tins chopped tomatoes`), reversed phrasing (`Juice of 1 lime`), and shared-noun alternatives (`100g caster or granulated sugar`).
