@@ -126,14 +126,13 @@ If you haven't run the Step 3 scrape yet, `eval.evaluate` runs all three ingredi
 
 ## Code Layout
 
-- `recipe_normalizer/fetch.py` - downloads pages while checking `robots.txt` and caching HTML in `.cache/`.
-- `recipe_normalizer/extract.py` - extracts recipes using JSON-LD, schema.org microdata, WordPress recipe plugin selectors, heading heuristics, or plain text.
+- `recipe_normalizer/extract.py` - fetches pages (checking `robots.txt` and caching in `.cache/`) and extracts recipes using JSON-LD, schema.org microdata, WordPress recipe plugin selectors, heading heuristics, or plain text.
 - `recipe_normalizer/ingredients.py` - parses quantities, fractions, ranges, units, and prep notes, plus recipe scaling.
 - `recipe_normalizer/units.py` - canonical unit aliases and metric conversions (`ml` / `g`).
 - `recipe_normalizer/synonyms.py` - lookup dictionary mapping ~70 common ingredients and US/UK variants to canonical names, with basic plural and accent handling.
 - `recipe_normalizer/matcher.py` - scores recipes using the harmonic mean (F1) of IDF-weighted recipe coverage and pantry coverage, ignoring basic kitchen staples.
-- `recipe_normalizer/sitemap.py` and `datasets/` - `collect_urls.py` sitemap sampler and `urls.txt` (330 recipe URLs).
 - `recipe_normalizer/cli.py` and `recipe_normalizer/web.py` - CLI entry point and Flask web app (`recipe_normalizer/templates/`).
+- `datasets/` - `collect_urls.py` sitemap sampler and `urls.txt` (330 recipe URLs).
 - `samples/` and `eval/` - starter recipes, labeled ingredient datasets, pantry queries, and `evaluate.py`.
 
 ## Known Limitations

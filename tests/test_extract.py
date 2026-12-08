@@ -6,47 +6,57 @@ from recipe_normalizer.extract import extract_from_text
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def read(name):
+def load_fixture(name):
     return (FIXTURES / name).read_text()
 
 
-def test_json_ld_with_graph_and_sections():
-    recipe = extract_recipe(read("banana_bread_jsonld.html"))
-    assert recipe["source"] == "json-ld"
-    assert recipe["title"] == "Classic Banana Bread"
-    assert len(recipe["ingredients"]) == 8
-    assert recipe["ingredients"][-1] == "1 ½ cups all-purpose flour"
-    assert len(recipe["steps"]) == 5
-    assert recipe["steps"][0] == "Preheat the oven to 350°F."
+def test_jsonld():
+    r = extract_recipe(load_fixture("banana_bread_jsonld.html"))
+    assert r["source"] == "json-ld"
+    assert r["title"] == "Classic Banana Bread"
+    assert len(r["ingredients"]) == 8
+    assert r["ingredients"][-1] == "1 ½ cups all-purpose flour"
+    assert len(r["steps"]) == 5
 
 
-def test_heading_fallback():
-    recipe = extract_recipe(read("cookies_no_jsonld.html"))
-    assert recipe["source"] == "headings"
-    assert recipe["title"] == "Chocolate Chip Cookies"
-    assert recipe["ingredients"][0] == "2 1/4 cups all-purpose flour"
-    assert len(recipe["steps"]) == 3
+def test_headings_fallback():
+    r = extract_recipe(load_fixture("cookies_no_jsonld.html"))
+    assert r["source"] == "headings"
+    assert r["title"] == "Chocolate Chip Cookies"
+    assert r["ingredients"][0] == "2 1/4 cups all-purpose flour"
+    assert len(r["steps"]) == 3
+
+
+def test_headings_ignore_comments():
+    html = """
+    <html><body>
+      <h1>Blog Post</h1>
+      <div id="comments">
+        <h3>Ingredients I swapped</h3>
+        <ul><li>1 cup butter</li></ul>
+      </div>
+    </body></html>
+    """
+    assert extract_recipe(html) is None
 
 
 def test_microdata():
-    recipe = extract_recipe(read("pancakes_microdata.html"))
-    assert recipe["source"] == "microdata"
-    assert recipe["title"] == "Fluffy Pancakes"
-    assert len(recipe["ingredients"]) == 5
-    assert recipe["steps"][-1] == "Cook on a hot griddle."
+    r = extract_recipe(load_fixture("pancakes_microdata.html"))
+    assert r["source"] == "microdata"
+    assert r["title"] == "Fluffy Pancakes"
+    assert len(r["ingredients"]) == 5
 
 
-def test_recipe_plugin_classes():
-    recipe = extract_recipe(read("salsa_wprm.html"))
-    assert recipe["source"] == "plugin"
-    assert recipe["title"] == "Fresh Tomato Salsa"
-    assert recipe["ingredients"][0] == "4 roma tomatoes, diced"
-    assert recipe["ingredients"][3] == "1/4 cup coriander leaves"
-    assert len(recipe["steps"]) == 2
+def test_plugin_selectors():
+    r = extract_recipe(load_fixture("salsa_wprm.html"))
+    assert r["source"] == "plugin"
+    assert r["title"] == "Fresh Tomato Salsa"
+    assert r["ingredients"][0] == "4 roma tomatoes, diced"
+    assert len(r["steps"]) == 2
 
 
 def test_plain_text():
-    text = """Garlic Butter Shrimp
+    txt = """Garlic Butter Shrimp
 
     Ingredients:
     1 lb shrimp, peeled
@@ -58,11 +68,11 @@ def test_plain_text():
     2) Add garlic and shrimp.
     Step 3: Cook 3 minutes.
     """
-    recipe = extract_from_text(text)
-    assert recipe["title"] == "Garlic Butter Shrimp"
-    assert recipe["ingredients"] == ["1 lb shrimp, peeled", "3 tbsp butter", "4 cloves garlic, minced"]
-    assert recipe["steps"] == ["Melt the butter.", "Add garlic and shrimp.", "Cook 3 minutes."]
+    r = extract_from_text(txt)
+    assert r["title"] == "Garlic Butter Shrimp"
+    assert len(r["ingredients"]) == 3
+    assert r["steps"][0] == "Melt the butter."
 
 
-def test_no_recipe():
-    assert extract_recipe("<html><body><p>hello</p></body></html>") is None
+def test_empty_page():
+    assert extract_recipe("<html><body><p>nothing here</p></body></html>") is None

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import extract_recipe, normalize, rank_recipes
 from .extract import extract_from_text
-from .fetch import cache_path, fetch_html, is_url
+from .extract import cache_file as cache_path, fetch_html, is_url
 
 
 def load_recipe(source):
