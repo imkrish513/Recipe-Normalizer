@@ -1,14 +1,7 @@
-"""Ingredient synonyms.
-
-Each canonical name lists the other names people use for it, so a pantry
-with "green onions" matches a recipe that calls for "scallions". The list
-is written by hand; add to it as new recipes turn up gaps.
-"""
-
 import unicodedata
 
+# maps canonical ingredient name -> common variations / UK names
 SYNONYMS = {
-    # produce
     "green onion": ["scallion", "scallions", "green onions", "spring onion", "spring onions"],
     "onion": ["onions", "yellow onion", "white onion", "brown onion", "sweet onion"],
     "red onion": ["red onions", "purple onion"],
@@ -35,14 +28,12 @@ SYNONYMS = {
     "broccoli": ["broccoli florets", "broccoli floret", "broccoli crowns"],
     "oregano": ["dried oregano", "fresh oregano"],
     "basil": ["fresh basil", "basil leaves"],
-    # legumes and grains
     "chickpea": ["chickpeas", "garbanzo bean", "garbanzo beans"],
     "black bean": ["black beans"],
     "rice": ["white rice", "long-grain rice", "long grain rice"],
     "pasta": ["spaghetti", "penne", "rigatoni", "fusilli"],
     "breadcrumbs": ["bread crumbs", "panko", "panko breadcrumbs"],
     "rolled oats": ["oats", "old-fashioned oats", "porridge oats"],
-    # baking
     "all-purpose flour": ["flour", "plain flour", "ap flour", "all purpose flour", "white flour"],
     "powdered sugar": ["confectioners sugar", "confectioners' sugar", "icing sugar"],
     "granulated sugar": ["sugar", "white sugar", "caster sugar", "superfine sugar"],
@@ -54,7 +45,6 @@ SYNONYMS = {
     "chocolate chips": ["chocolate chip", "semisweet chocolate chips", "semi-sweet chocolate chips"],
     "cocoa powder": ["unsweetened cocoa powder", "cocoa"],
     "yeast": ["active dry yeast", "instant yeast", "dry yeast"],
-    # dairy and eggs
     "butter": ["unsalted butter", "salted butter"],
     "egg": ["eggs", "large egg", "egg yolk", "egg yolks"],
     "milk": ["whole milk", "2% milk", "skim milk"],
@@ -66,14 +56,12 @@ SYNONYMS = {
     "feta": ["feta cheese", "crumbled feta"],
     "greek yogurt": ["plain greek yogurt"],
     "yogurt": ["plain yogurt", "natural yogurt"],
-    # meat and fish
     "ground beef": ["minced beef", "beef mince", "lean ground beef"],
     "chicken breast": ["chicken breasts", "boneless skinless chicken breast",
                        "boneless skinless chicken breasts"],
     "chicken thigh": ["chicken thighs", "boneless skinless chicken thighs"],
     "shrimp": ["prawn", "prawns"],
     "bacon": ["bacon strips", "streaky bacon"],
-    # pantry
     "salt": ["kosher salt", "sea salt", "table salt", "fine salt"],
     "black pepper": ["pepper", "ground black pepper", "freshly ground black pepper"],
     "olive oil": ["extra virgin olive oil", "extra-virgin olive oil", "evoo"],
@@ -85,34 +73,25 @@ SYNONYMS = {
     "honey": ["raw honey"],
 }
 
+SYN_MAP = {}
+for canon, variants in SYNONYMS.items():
+    SYN_MAP[canon] = canon
+    for v in variants:
+        SYN_MAP[v] = canon
 
-def strip_accents(text):
-    # "jalapeño" -> "jalapeno"
-    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
-
-# Reverse lookup: any name -> canonical name.
-NAME_TO_CANONICAL = {}
-for canonical, others in SYNONYMS.items():
-    NAME_TO_CANONICAL[canonical] = canonical
-    for other in others:
-        NAME_TO_CANONICAL[other] = canonical
+def strip_accents(s):
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
 def canonical_name(name):
     name = strip_accents(name.lower().strip())
-    if name in NAME_TO_CANONICAL:
-        return NAME_TO_CANONICAL[name]
-    # Simple plural fallback: "carrots" -> "carrot".
-    if name.endswith("s") and name[:-1] in NAME_TO_CANONICAL:
-        return NAME_TO_CANONICAL[name[:-1]]
-    if name.endswith("ies"):  # "berries" -> "berry"
+    if name in SYN_MAP:
+        return SYN_MAP[name]
+    if name.endswith("s") and name[:-1] in SYN_MAP:
+        return SYN_MAP[name[:-1]]
+    if name.endswith("ies"):
         return name[:-3] + "y"
     if name.endswith("s") and not name.endswith("ss"):
         return name[:-1]
     return name
-
-
-def is_known(name):
-    """True if the name is one of our canonical ingredients."""
-    return name in SYNONYMS

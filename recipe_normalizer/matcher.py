@@ -1,110 +1,87 @@
-"""Rank recipes by how well they fit what the user already has.
-
-Scoring:
-- Every recipe ingredient gets a weight from how rare it is across the
-  recipe collection (IDF). Flour and butter show up everywhere, so having
-  them says little; having the shrimp a recipe needs says a lot.
-- Recipe coverage: the weight of the ingredients you have divided by the
-  weight of all the ingredients the recipe needs. Staples (salt, water,
-  ...) are assumed to be in every kitchen and are left out.
-- Pantry coverage: the share of your (non-staple) pantry items the recipe
-  uses. Without it, a one-ingredient "recipe" like hard-boiled eggs scores
-  100% for anyone who has eggs.
-- The score combines the two like F1 combines precision and recall
-  (harmonic mean), so a recipe has to do well on both.
-- Ties go to the recipe missing fewer ingredients.
-"""
-
 import math
 
-from .synonyms import canonical_name, is_known
+from .synonyms import SYNONYMS, canonical_name
 
 STAPLES = {"salt", "black pepper", "salt and pepper", "water", "vegetable oil", "olive oil", "ice"}
 
 
-def needed_ingredients(recipe):
-    names = {ing["canonical_name"] for ing in recipe["parsed"] if ing["canonical_name"]}
-    return names - STAPLES
-
-
-def ingredient_weights(recipes):
-    """IDF weight for every ingredient name in the collection."""
-    counts = {}
-    for recipe in recipes:
-        for name in needed_ingredients(recipe):
-            counts[name] = counts.get(name, 0) + 1
-    total = len(recipes)
-    return {name: math.log((total + 1) / (count + 1)) + 1 for name, count in counts.items()}
+def get_needed(recipe):
+    names = set()
+    for ing in recipe["parsed"]:
+        if ing["canonical_name"] and ing["canonical_name"] not in STAPLES:
+            names.add(ing["canonical_name"])
+    return names
 
 
 def in_pantry(name, pantry):
-    """Exact match, or a general pantry item covering a more specific one.
-
-    "chicken" in the pantry covers "chicken breast", but "onion" does not
-    cover "green onion": when both names are separate ingredients in our
-    synonym table they are treated as different things.
-    """
     if name in pantry:
         return True
+    # let general item like "chicken" match "chicken breast", unless both are distinct known items
     words = set(name.split())
     for item in pantry:
-        if set(item.split()) <= words and not (is_known(item) and is_known(name)):
+        if set(item.split()).issubset(words) and not (item in SYNONYMS and name in SYNONYMS):
             return True
     return False
 
 
-def score_recipe(recipe, pantry, weights, use_pantry_coverage=True):
-    needed = needed_ingredients(recipe)
-    if not needed or not pantry:
-        return 0.0, [], sorted(needed)
-    have = sorted(n for n in needed if in_pantry(n, pantry))
-    missing = sorted(needed - set(have))
+def rank_recipes(recipes, pantry_items, top=10, must_include=(), max_missing=None, use_pantry_coverage=True):
+    pantry = {canonical_name(x) for x in pantry_items if x.strip()} - STAPLES
+    must = {canonical_name(x) for x in must_include if x.strip()}
 
-    total = sum(weights.get(n, 1.0) for n in needed)
-    recipe_coverage = sum(weights.get(n, 1.0) for n in have) / total
-    if not use_pantry_coverage:  # older scoring, kept for the evaluation
-        return recipe_coverage, have, missing
-    used = [item for item in pantry if any(in_pantry(n, {item}) for n in needed)]
-    pantry_coverage = len(used) / len(pantry)
+    # compute IDF weights across all recipes
+    counts = {}
+    for r in recipes:
+        for name in get_needed(r):
+            counts[name] = counts.get(name, 0) + 1
 
-    if recipe_coverage + pantry_coverage == 0:
-        return 0.0, have, missing
-    score = 2 * recipe_coverage * pantry_coverage / (recipe_coverage + pantry_coverage)
-    return score, have, missing
-
-
-def rank_recipes(recipes, pantry_items, top=10, must_include=(), max_missing=None,
-                 use_pantry_coverage=True):
-    """Return the best recipes for a pantry.
-
-    must_include: ingredients every result has to use (e.g. what's about to go bad).
-    max_missing: drop recipes missing more than this many ingredients.
-    """
-    pantry = {canonical_name(item) for item in pantry_items if item.strip()} - STAPLES
-    required = {canonical_name(item) for item in must_include if item.strip()}
-    weights = ingredient_weights(recipes)
+    n_docs = len(recipes)
+    idf = {}
+    for name, df in counts.items():
+        idf[name] = math.log((n_docs + 1) / (df + 1)) + 1
 
     results = []
-    for index, recipe in enumerate(recipes):
-        needed = needed_ingredients(recipe)
-        if any(not in_pantry_any(r, needed) for r in required):
+    for idx, r in enumerate(recipes):
+        needed = get_needed(r)
+        if not needed:
             continue
-        score, have, missing = score_recipe(recipe, pantry, weights, use_pantry_coverage)
+
+        ok = True
+        for req in must:
+            if not any(in_pantry(ing, {req}) for ing in needed):
+                ok = False
+                break
+        if not ok:
+            continue
+
+        have = sorted(n for n in needed if in_pantry(n, pantry))
+        missing = sorted(needed - set(have))
         if max_missing is not None and len(missing) > max_missing:
             continue
+
+        if not pantry:
+            score = 0.0
+        else:
+            total_w = sum(idf.get(n, 1.0) for n in needed)
+            rec_cov = sum(idf.get(n, 1.0) for n in have) / total_w
+            if not use_pantry_coverage:
+                score = rec_cov
+            else:
+                used = [p for p in pantry if any(in_pantry(n, {p}) for n in needed)]
+                pan_cov = len(used) / len(pantry)
+                if rec_cov + pan_cov == 0:
+                    score = 0.0
+                else:
+                    score = 2 * rec_cov * pan_cov / (rec_cov + pan_cov)
+
         results.append({
-            "index": index,  # position in the recipes list passed in
-            "title": recipe["title"],
-            "url": recipe.get("url", ""),
+            "index": idx,
+            "title": r["title"],
+            "url": r.get("url", ""),
             "score": round(score, 3),
             "have": have,
             "missing": missing,
-            "can_make": not missing,
+            "can_make": len(missing) == 0,
         })
-    results.sort(key=lambda r: (-r["score"], len(r["missing"]), r["title"]))
+
+    results.sort(key=lambda x: (-x["score"], len(x["missing"]), x["title"]))
     return results[:top]
-
-
-def in_pantry_any(required, needed):
-    """True if a required ingredient is one of the recipe's ingredients."""
-    return any(in_pantry(name, {required}) for name in needed)
