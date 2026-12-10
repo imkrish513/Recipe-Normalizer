@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>What's in your kitchen?</h1>
-<p class="sub">Searching {{ count }} recipes. Synonyms count: "scallions" finds recipes that say "green onions".</p>
+<h1>Pantry Recipe Search</h1>
+<p class="sub">Searching {{ count }} recipes (with ingredient synonyms enabled).</p>
 
-<form class="panel" method="get">
-  <label for="pantry">Ingredients you have <span class="hint">— comma separated</span></label>
-  <textarea id="pantry" name="pantry" placeholder="eggs, flour, butter, scallions, milk">{{ pantry }}</textarea>
+<form class="box" method="get">
+  <label>Ingredients you have (comma separated)</label>
+  <textarea name="pantry" rows="3" placeholder="eggs, flour, butter, scallions, milk">{{ pantry }}</textarea>
   <div class="row">
     <div>
-      <label for="must">Must use <span class="hint">— optional</span></label>
-      <input type="text" id="must" name="must" value="{{ must }}" placeholder="e.g. spinach">
+      <label>Must include (optional)</label>
+      <input type="text" name="must" value="{{ must }}" placeholder="spinach">
     </div>
     <div>
-      <label for="max_missing">Missing at most <span class="hint">— optional</span></label>
-      <input type="number" id="max_missing" name="max_missing" min="0" value="{{ max_missing }}">
+      <label>Max missing (optional)</label>
+      <input type="number" name="max_missing" min="0" value="{{ max_missing }}">
     </div>
   </div>
-  <button type="submit">Find recipes</button>
+  <button type="submit">Search</button>
 </form>
 
 {% if results is not none %}
@@ -26,15 +26,15 @@
     <li class="result">
       <span class="score">{{ (r.score * 100) | round | int }}% match</span>
       <a href="{{ url_for('recipe', n=r.index) }}">{{ r.title }}</a>
-      {% if r.can_make %}<span class="ready">· you can make this now</span>{% endif %}
-      <div class="bar"><span style="width: {{ r.score * 100 }}%"></span></div>
-      {% for name in r.have %}<span class="chip have">{{ name }}</span>{% endfor %}
-      {% for name in r.missing %}<span class="chip miss">{{ name }}</span>{% endfor %}
+      {% if r.can_make %}<span class="ready">(you can make this now)</span>{% endif %}
+      <div class="bar"><div style="width: {{ r.score * 100 }}%"></div></div>
+      {% for name in r.have %}<span class="tag have">{{ name }}</span>{% endfor %}
+      {% for name in r.missing %}<span class="tag miss">{{ name }}</span>{% endfor %}
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="sub" style="margin-top:20px">No recipes match those filters.</p>
+  <p class="sub" style="margin-top: 16px;">No matching recipes found.</p>
   {% endif %}
 {% endif %}
 {% endblock %}

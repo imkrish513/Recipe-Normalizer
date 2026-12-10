@@ -1,22 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Clean up a recipe · Recipe Normalizer{% endblock %}
+{% block title %}Add Recipe{% endblock %}
 {% block body %}
-<h1>Clean up a recipe</h1>
-<p class="sub">Skip the life story. Get the ingredients in one format and the steps, and add the recipe to your searchable collection.</p>
+<h1>Normalize a Recipe</h1>
+<p class="sub">Extract ingredients and instructions from a URL, saved HTML file, or plain text.</p>
 
 {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
-<form class="panel" method="post" enctype="multipart/form-data">
-  <label for="source">Recipe URL</label>
-  <input type="text" id="source" name="source" placeholder="https://...">
+<form class="box" method="post" enctype="multipart/form-data">
+  <label>Recipe URL</label>
+  <input type="text" name="source" placeholder="https://...">
 
-  <p class="or">or</p>
-  <label for="page">Saved web page <span class="hint">— for sites that block scripts (File → Save Page As)</span></label>
-  <input type="file" id="page" name="page" accept=".html,.htm">
+  <label>Or upload a saved HTML file</label>
+  <input type="file" name="page" accept=".html,.htm">
 
-  <p class="or">or</p>
-  <label for="text">Paste the recipe text <span class="hint">— with "Ingredients" and "Instructions" lines</span></label>
-  <textarea id="text" name="text" rows="8" placeholder="Garlic Butter Shrimp&#10;&#10;Ingredients&#10;1 lb shrimp&#10;3 tbsp butter&#10;&#10;Instructions&#10;1. Melt the butter..."></textarea>
+  <label>Or paste recipe text</label>
+  <textarea name="text" rows="8" placeholder="Garlic Butter Shrimp&#10;&#10;Ingredients&#10;1 lb shrimp&#10;3 tbsp butter&#10;&#10;Instructions&#10;1. Melt butter..."></textarea>
 
   <button type="submit">Normalize</button>
 </form>

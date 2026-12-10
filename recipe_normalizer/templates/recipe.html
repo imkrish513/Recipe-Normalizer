@@ -1,31 +1,33 @@
 {% extends "base.html" %}
-{% block title %}{{ recipe.title }} · Recipe Normalizer{% endblock %}
+{% block title %}{{ recipe.title }}{% endblock %}
 {% block body %}
-<h1>{{ recipe.title or "Untitled recipe" }}</h1>
+<h1>{{ recipe.title or "Untitled Recipe" }}</h1>
 <p class="sub">
-  {% if recipe.url %}From <a href="{{ recipe.url }}">{{ recipe.url }}</a> · {% endif %}
-  {{ recipe.ingredients | length }} ingredients · {{ recipe.steps | length }} steps
+  {% if recipe.url %}<a href="{{ recipe.url }}">Source</a> | {% endif %}
+  {{ recipe.ingredients | length }} ingredients | {{ recipe.steps | length }} steps
 </p>
 
-<div class="card">
-  <p class="scale">Scale:
+<div class="box">
+  <div class="scale">
+    Scale:
     {% for f in [0.5, 1, 2, 3] %}
-    <a href="{{ url_for('recipe', n=n, scale=f) }}" class="{{ 'on' if f == factor }}">×{{ f | string | replace('.0', '') }}</a>
+    <a href="{{ url_for('recipe', n=n, scale=f) }}" class="{{ 'active' if f == factor }}">{{ f | string | replace('.0', '') }}x</a>
     {% endfor %}
-  </p>
+  </div>
+
   <table>
     {% for p in parsed %}
     <tr>
       <td class="amt">{{ p | amount }}</td>
-      <td>{{ p.name }}{% if p.notes %} <span class="note">— {{ p.notes }}</span>{% endif %}</td>
+      <td>{{ p.name }}{% if p.notes %} <span class="note">({{ p.notes }})</span>{% endif %}</td>
       <td class="metric">{% if p.metric_unit in ("ml", "g") %}{{ p.metric_quantity | round | int }} {{ p.metric_unit }}{% endif %}</td>
     </tr>
     {% endfor %}
   </table>
 
   {% if recipe.steps %}
-  <h2 style="font-size:1.15rem; margin-top:24px">Steps</h2>
-  <ol class="steps">
+  <h3 style="margin-top: 20px; margin-bottom: 8px;">Instructions</h3>
+  <ol>
     {% for step in recipe.steps %}<li>{{ step }}</li>{% endfor %}
   </ol>
   {% endif %}

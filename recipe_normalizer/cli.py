@@ -1,102 +1,97 @@
-"""Command line entry point.
-
-    python -m recipe_normalizer.cli parse https://example.com/some-recipe
-    python -m recipe_normalizer.cli scrape urls.txt -o data/recipes.json
-    python -m recipe_normalizer.cli match data/recipes.json "eggs, flour, scallions"
-"""
-
 import argparse
 import json
 import time
 from pathlib import Path
 
 from . import extract_recipe, normalize, rank_recipes
-from .extract import extract_from_text
-from .extract import cache_file as cache_path, fetch_html, is_url
+from .extract import cache_file, extract_from_text, fetch_html, is_url
 
 
-def load_recipe(source):
-    """source is a URL or a saved .html file."""
-    html = fetch_html(source)
+def load_recipe(src):
+    html = fetch_html(src)
     if html is None:
         return None
-    recipe = extract_recipe(html, source if is_url(source) else "")
-    if recipe is None:
-        print(f"no recipe found: {source}")
+    r = extract_recipe(html, src if is_url(src) else "")
+    if r is None:
+        print(f"no recipe found: {src}")
         return None
-    return normalize(recipe)
-
-
-def cmd_parse(args):
-    if args.text:
-        recipe = extract_from_text(Path(args.source).read_text())
-        recipe = normalize(recipe) if recipe else None
-    else:
-        recipe = load_recipe(args.source)
-    if recipe:
-        print(json.dumps(recipe, indent=2, ensure_ascii=False))
-
-
-def cmd_scrape(args):
-    urls = [u.strip() for u in Path(args.urls).read_text().splitlines() if u.strip()]
-    recipes = []
-    for url in urls:
-        if is_url(url) and not cache_path(url).exists():
-            time.sleep(1)  # be polite to the sites
-        recipe = load_recipe(url)
-        if recipe:
-            recipes.append(recipe)
-            print(f"ok: {recipe['title']}")
-    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.output).write_text(json.dumps(recipes, indent=2))
-    print(f"saved {len(recipes)}/{len(urls)} recipes to {args.output}")
+    return normalize(r)
 
 
 def load_dataset(path):
-    """Load saved recipes, parsing any that were stored without parsed ingredients."""
-    recipes = json.loads(Path(path).read_text())
-    return [r if "parsed" in r else normalize(r) for r in recipes]
+    data = json.loads(Path(path).read_text())
+    for r in data:
+        if "parsed" not in r:
+            normalize(r)
+    return data
 
 
-def split_list(text):
-    return [item.strip() for item in (text or "").split(",") if item.strip()]
-
-
-def cmd_match(args):
-    recipes = load_dataset(args.recipes)
-    results = rank_recipes(recipes, split_list(args.pantry), top=args.top,
-                           must_include=split_list(args.must), max_missing=args.max_missing)
-    if not results:
-        print("no recipes match")
-    for result in results:
-        missing = ", ".join(result["missing"]) or "nothing"
-        print(f"{result['score']:.0%}  {result['title']}  (missing: {missing})")
+def split_csv(text):
+    if not text:
+        return []
+    return [x.strip() for x in text.split(",") if x.strip()]
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="recipe_normalizer")
-    sub = parser.add_subparsers(required=True)
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("parse", help="fetch one recipe (URL or saved .html) and print it normalized")
-    p.add_argument("source")
-    p.add_argument("--text", action="store_true", help="source is a plain-text recipe file")
-    p.set_defaults(func=cmd_parse)
+    p1 = sub.add_parser("parse")
+    p1.add_argument("source")
+    p1.add_argument("--text", action="store_true")
 
-    p = sub.add_parser("scrape", help="fetch a file of URLs into a JSON dataset")
-    p.add_argument("urls")
-    p.add_argument("-o", "--output", default="data/recipes.json")
-    p.set_defaults(func=cmd_scrape)
+    p2 = sub.add_parser("scrape")
+    p2.add_argument("urls")
+    p2.add_argument("-o", "--output", default="data/recipes.json")
 
-    p = sub.add_parser("match", help="rank saved recipes against a pantry list")
-    p.add_argument("recipes")
-    p.add_argument("pantry", help="comma separated ingredients")
-    p.add_argument("--top", type=int, default=10)
-    p.add_argument("--must", help="comma separated ingredients every result must use")
-    p.add_argument("--max-missing", type=int, help="hide recipes missing more than this")
-    p.set_defaults(func=cmd_match)
+    p3 = sub.add_parser("match")
+    p3.add_argument("recipes")
+    p3.add_argument("pantry")
+    p3.add_argument("--top", type=int, default=10)
+    p3.add_argument("--must")
+    p3.add_argument("--max-missing", type=int)
 
     args = parser.parse_args()
-    args.func(args)
+
+    if args.cmd == "parse":
+        if args.text:
+            r = extract_from_text(Path(args.source).read_text())
+            if r:
+                r = normalize(r)
+        else:
+            r = load_recipe(args.source)
+        if r:
+            print(json.dumps(r, indent=2))
+
+    elif args.cmd == "scrape":
+        urls = [u.strip() for u in Path(args.urls).read_text().splitlines() if u.strip()]
+        saved = []
+        for u in urls:
+            if is_url(u) and not cache_file(u).exists():
+                time.sleep(1)
+            r = load_recipe(u)
+            if r:
+                saved.append(r)
+                print("ok:", r["title"])
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(saved, indent=2))
+        print(f"saved {len(saved)}/{len(urls)} recipes to {args.output}")
+
+    elif args.cmd == "match":
+        recipes = load_dataset(args.recipes)
+        res = rank_recipes(
+            recipes,
+            split_csv(args.pantry),
+            top=args.top,
+            must_include=split_csv(args.must),
+            max_missing=args.max_missing,
+        )
+        if not res:
+            print("no matching recipes")
+        for r in res:
+            miss = ", ".join(r["missing"]) if r["missing"] else "none"
+            print(f"{r['score']:.0%}  {r['title']}  (missing: {miss})")
 
 
 if __name__ == "__main__":
